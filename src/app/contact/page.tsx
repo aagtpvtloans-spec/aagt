@@ -11,9 +11,9 @@ import {
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { LazyImage } from '@/components/common/LazyImage';
 import { StructuredData } from '@/components/common/StructuredData';
+import { ApplyCtaStack } from '@/components/forms/ApplyCtaStack';
 import ContactForm from '@/components/forms/ContactForm';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
@@ -252,13 +252,10 @@ export default function Contact() {
               <p className="text-gray-700 mb-6">
                 Applications submitted online are reviewed during business hours.
               </p>
-              <Link
-                href="/apply"
-                className="inline-flex items-center gap-2 px-6 py-2 bg-primary-700 text-white font-medium rounded-lg hover:bg-primary-800 transition-colors"
-              >
-                Apply Online
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
+              <ApplyCtaStack
+                compact
+                primaryClassName="px-6 py-2 bg-primary-700 text-white font-medium rounded-lg hover:bg-primary-800 transition-colors"
+              />
             </div>
           </div>
         </div>
@@ -328,19 +325,17 @@ export default function Contact() {
                 ))}
               </ul>
 
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col items-start gap-4">
+                <ApplyCtaStack
+                  compact
+                  primaryClassName="px-6 py-3 text-base font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
+                />
                 <a
                   href={AppConfig.phoneHref}
                   className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
                 >
                   Call {AppConfig.phone}
                 </a>
-                <Link
-                  href="/apply"
-                  className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-primary-700 bg-white border-2 border-primary-700 hover:bg-primary-50 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  Apply Online Now
-                </Link>
               </div>
             </div>
 

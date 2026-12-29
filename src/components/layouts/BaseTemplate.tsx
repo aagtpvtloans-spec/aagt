@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useState } from 'react';
+import { ApplyCtaStack } from '@/components/forms/ApplyCtaStack';
 import { PageTransition } from '@/components/ui/PageTransition';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
@@ -44,7 +45,11 @@ export const BaseTemplate = (props: {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
-  const isApplyPage = pathname === '/apply' || pathname === '/apply/';
+  const isApplyPage =
+    pathname === '/apply' ||
+    pathname === '/apply/' ||
+    pathname === '/apply/long-form' ||
+    pathname === '/apply/long-form/';
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -172,13 +177,11 @@ export const BaseTemplate = (props: {
                   <nav className="px-4 pt-4 pb-6" aria-label="Mobile">
                     <div className="space-y-2 mb-6">{props.mobileNavItems || props.navItems}</div>
                     <div className="space-y-3">
-                      <Link
-                        href="/apply"
-                        className="block w-full bg-primary-900 text-white text-center py-4 px-6 rounded-xl text-lg font-bold hover:bg-primary-800 transition-colors duration-200 shadow-lg"
-                        onClick={closeMobileMenu}
-                      >
-                        Apply for a Loan
-                      </Link>
+                      <ApplyCtaStack
+                        className="w-full max-w-none sm:w-full sm:min-w-0"
+                        primaryClassName="bg-primary-900 text-white text-center py-4 px-6 rounded-xl text-lg font-bold hover:bg-primary-800 transition-colors duration-200 shadow-lg"
+                        onNavigate={closeMobileMenu}
+                      />
                       <a
                         href={AppConfig.phoneHref}
                         className="flex w-full items-center justify-center gap-2 bg-gray-100 text-gray-800 text-center py-4 px-6 rounded-xl text-lg font-semibold hover:bg-gray-200 transition-colors duration-200"
@@ -274,12 +277,11 @@ export const BaseTemplate = (props: {
                   <li className="text-sm">{AppConfig.hoursShort}</li>
                   <li className="text-sm">We respond {AppConfig.responseTime}.</li>
                 </ul>
-                <Link
-                  href="/apply"
-                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold rounded-xl hover:from-teal-700 hover:to-teal-800 transition-all duration-200 shadow-lg hover:shadow-xl"
-                >
-                  Apply Now
-                </Link>
+                <ApplyCtaStack
+                  className="w-full max-w-md sm:w-full sm:min-w-0"
+                  compact
+                  primaryClassName="px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold rounded-xl hover:from-teal-700 hover:to-teal-800 transition-all duration-200 shadow-lg hover:shadow-xl"
+                />
               </div>
             </div>
 

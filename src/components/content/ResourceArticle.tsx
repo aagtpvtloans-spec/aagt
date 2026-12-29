@@ -1,6 +1,7 @@
 import { ArrowRight, Briefcase } from 'lucide-react';
 import Link from 'next/link';
 import { StructuredData } from '@/components/common/StructuredData';
+import { ApplyCtaStack } from '@/components/forms/ApplyCtaStack';
 import { getResourceArticle, resourceArticleDate, resourceArticles } from '@/data/resourceArticles';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAbsoluteUrl } from '@/utils/Helpers';
@@ -170,16 +171,11 @@ export const ResourceArticle = ({
           <p className="text-xl text-white/90 mb-8">
             Submit the online application and we will assess a complete file within 2 hours.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/apply"
-              className="inline-flex items-center justify-center px-8 py-4 text-lg font-bold rounded-lg text-primary-900 bg-white hover:bg-gray-100 transition-colors"
-            >
-              Start Application
-            </Link>
+          <div className="flex flex-col items-center gap-4">
+            <ApplyCtaStack primaryClassName="px-8 py-4 text-lg font-bold rounded-lg text-primary-900 bg-white hover:bg-gray-100 transition-colors" />
             <a
               href={AppConfig.phoneHref}
-              className="inline-flex items-center justify-center px-8 py-4 text-lg font-bold rounded-lg text-white border-2 border-white hover:bg-white hover:text-primary-900 transition-colors"
+              className="inline-flex w-full max-w-md sm:w-auto items-center justify-center px-8 py-4 text-lg font-bold rounded-lg text-white border-2 border-white hover:bg-white hover:text-primary-900 transition-colors"
             >
               Call {AppConfig.phone}
             </a>

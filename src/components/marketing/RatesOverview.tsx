@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { ApplyCtaStack } from '@/components/forms/ApplyCtaStack';
 import { AppConfig, formatRate } from '@/utils/AppConfig';
 
 export const rateCards = [
@@ -61,19 +62,17 @@ export const RatesOverview = () => {
           ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <ApplyCtaStack
+            compact
+            primaryClassName="px-6 py-3 text-base font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-md transition-colors"
+          />
           <Link
             href="/rates"
-            className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-md transition-colors"
+            className="inline-flex w-full max-w-md sm:w-auto items-center justify-center px-6 py-3 text-base font-medium text-primary-900 bg-[#FBF3C8] border-2 border-[#EAD98A] hover:bg-[#F5E9A8] hover:border-[#E0CC6E] rounded-lg transition-colors"
           >
             Full Rates and Fees
             <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/apply"
-            className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-primary-700 bg-white border-2 border-primary-700 hover:bg-primary-50 rounded-lg transition-colors"
-          >
-            Apply Now
           </Link>
         </div>
 
