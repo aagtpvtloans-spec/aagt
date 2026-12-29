@@ -9,7 +9,7 @@ import { breadcrumbSchema, faqSchema } from '@/utils/structuredData';
 export const metadata: Metadata = {
   title: 'Private Lending FAQ Australia',
   description:
-    'Answers about private lending, same-day approval, rates, fees, security and eligibility for company and trustee borrowers at AAGT Private Loans.',
+    'Answers about private lending, approval within 2 hours, rates, fees, security and eligibility for company and trustee borrowers at AAGT Private Loans.',
   keywords:
     'private lending FAQ, private lender questions, business loan FAQ Australia, second mortgage FAQ, non-bank lender questions',
   alternates: { canonical: '/faq' },
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 
 const stats = [
   { value: AppConfig.loanRange.shortLabel, label: 'Loan Range' },
-  { value: 'Same Day', label: 'Approval' },
-  { value: '4 Days', label: 'Settlement' },
+  { value: '2 Hours', label: 'Approval' },
+  { value: '48 Hours', label: 'Settlement' },
 ];
 
 export default function FAQPage() {

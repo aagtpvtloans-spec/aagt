@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   description: AppConfig.description,
   keywords:
-    'private lender Australia, non-bank lender, business loans same day approval, private lending Gold Coast, Brisbane business loans, second mortgage lender, property investment loans, Australia-wide private funding',
+    'private lender Australia, non-bank lender, business loans approval within 2 hours, private lending Gold Coast, Brisbane business loans, second mortgage lender, property investment loans, Australia-wide private funding',
   icons: {
     icon: [
       { url: getAssetPath('/favicon-16x16.png'), sizes: '16x16', type: 'image/png' },

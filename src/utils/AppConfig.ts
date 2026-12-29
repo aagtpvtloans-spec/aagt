@@ -8,7 +8,7 @@ export const AppConfig = {
   legalName: 'AAGT Private Loans atf the AAGT Trust',
   abn: '43 730 708 783',
   description:
-    'Gold Coast private lender for Australian companies and trustees. Business loans, investment loans and second mortgages with same-day approval, Australia-wide.',
+    'Gold Coast private lender for Australian companies and trustees. Business loans, investment loans and second mortgages with approval within 2 hours, Australia-wide.',
   tagline: 'Non-bank private lending for Australian businesses and investors',
   mission: 'Making business and investment funding accessible and straightforward',
   slogan: 'DREAM LESS, DO MORE',
@@ -66,12 +66,12 @@ export const AppConfig = {
     thirdParty: 'Valuation, legal and government charges, disclosed before you commit',
   },
   turnaround: {
-    approval: 'Same day',
-    settlement: '4 business days',
+    approval: 'Within 2 hours',
+    settlement: 'Within 48 hours',
   },
   features: [
-    'Same day approval',
-    '4-day settlement',
+    'Approval within 2 hours',
+    'Settlement within 48 hours',
     'Minimal documentation',
     'Direct lender using our own funds',
   ],

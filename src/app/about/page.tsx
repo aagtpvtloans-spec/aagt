@@ -10,14 +10,14 @@ import { breadcrumbSchema, faqSchema, organizationSchema } from '@/utils/structu
 
 export const metadata: Metadata = {
   title: 'About Our Gold Coast Private Lender',
-  description: `Gold Coast private lender funding companies and trustees from ${AppConfig.loanRange.label}. Same-day decisions Australia-wide, including Brisbane.`,
+  description: `Gold Coast private lender funding companies and trustees from ${AppConfig.loanRange.label}. Decisions within 2 hours Australia-wide, including Brisbane.`,
   keywords:
     'about AAGT private loans, Gold Coast private lender, direct business lender, non-bank lender Queensland, Brisbane private lending',
   alternates: { canonical: '/about' },
 };
 
 const keyFeatures = [
-  { icon: Clock, text: 'Same Day Decisions', color: 'bg-blue-500' },
+  { icon: Clock, text: 'Decisions within 2 hours', color: 'bg-blue-500' },
   { icon: DollarSign, text: 'Our Own Funds', color: 'bg-green-500' },
   { icon: Shield, text: 'Secured Lending Only', color: 'bg-purple-500' },
   { icon: Target, text: 'Personal Service', color: 'bg-orange-500' },
@@ -36,7 +36,7 @@ const faqs = [
   {
     question: 'How quickly can I get approved and receive funds?',
     answer:
-      'We offer same day approval for qualified applicants, with settlement typically within 4 business days of approval once legal documents are signed.',
+      'We offer approval within 2 hours for qualified applicants, with settlement typically within 48 hours of approval once legal documents are signed.',
   },
   {
     question: 'Who can borrow from AAGT?',
@@ -75,7 +75,8 @@ export default function About() {
 
               <p className="text-xl md:text-2xl text-gray-600 mb-8">
                 A Gold Coast private lender funding companies and trustees Australia-wide, including
-                Brisbane, with same-day decisions, published rates and a straightforward process.
+                Brisbane, with decisions within 2 hours, published rates and a straightforward
+                process.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">
@@ -121,7 +122,7 @@ export default function About() {
 
               <div className="absolute -bottom-6 left-2 sm:-left-6 bg-white p-6 rounded-xl shadow-xl border border-gray-100">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">4 Days</div>
+                  <div className="text-2xl font-bold text-green-600">48 Hours</div>
                   <div className="text-sm text-gray-600">Settlement</div>
                 </div>
               </div>
