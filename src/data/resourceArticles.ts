@@ -60,8 +60,8 @@ export const resourceArticles: ResourceArticle[] = [
       'second mortgage business loans, second mortgage lender Australia, release equity without refinancing, second mortgage working capital, keep first mortgage',
   },
   {
-    slug: 'private-lender-gold-coast',
-    path: '/resources/private-lender-gold-coast',
+    slug: 'private-lender-queensland',
+    path: '/resources/private-lender-queensland',
     title: 'Private Lending from Queensland for Sydney and Australia-Wide Borrowers',
     shortTitle: 'Queensland private lender',
     description:
