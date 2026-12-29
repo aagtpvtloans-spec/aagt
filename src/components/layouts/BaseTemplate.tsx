@@ -91,10 +91,10 @@ export const BaseTemplate = (props: {
               <div className="flex-shrink-0 flex items-center">
                 <Link href="/" className="flex items-center" aria-label={`${AppConfig.name} home`}>
                   <Image
-                    src={getAssetPath('/images/aagt-plaque-logo.png')}
+                    src={getAssetPath('/images/aagt-stone-logo.png')}
                     alt={`${AppConfig.name} logo`}
                     width={800}
-                    height={448}
+                    height={361}
                     className="w-auto h-16 sm:h-[5.25rem]"
                     priority
                   />
