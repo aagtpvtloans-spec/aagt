@@ -10,6 +10,7 @@ type SignaturePadProps = {
   value: SignatureValue;
   onChange: (value: SignatureValue) => void;
   compact?: boolean;
+  required?: boolean;
 };
 
 const CURSIVE = '"Great Vibes", "Segoe Script", "Snell Roundhand", "Apple Chancery", cursive';
@@ -39,6 +40,7 @@ export const SignaturePad = ({
   value,
   onChange,
   compact = false,
+  required = false,
 }: SignaturePadProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
@@ -144,7 +146,10 @@ export const SignaturePad = ({
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-gray-800">{label}</p>
+        <p className="text-sm font-medium text-gray-800">
+          {label}
+          {required ? ' *' : ''}
+        </p>
         <div className="flex gap-2">
           <button
             type="button"
