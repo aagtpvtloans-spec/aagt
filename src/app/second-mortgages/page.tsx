@@ -6,7 +6,7 @@ import { AppConfig } from '@/utils/AppConfig';
 
 export const metadata: Metadata = {
   title: 'Second Mortgage Lender Australia',
-  description: `Second mortgages from ${AppConfig.loanRange.label} up to ${AppConfig.lvr.secondMortgageCombined}% combined LVR. Keep your first mortgage. Same-day approval, rates from ${AppConfig.rates.secondMortgage}% p.a.`,
+  description: `Second mortgages from ${AppConfig.loanRange.label} up to ${AppConfig.lvr.secondMortgageCombined}% combined LVR. Keep your first mortgage. Approval within 2 hours, rates from ${AppConfig.rates.secondMortgage}% p.a.`,
   keywords:
     'second mortgage lender Australia, second mortgages, equity release private lender, second mortgage Gold Coast, Brisbane second mortgage, caveat loan',
   alternates: { canonical: '/second-mortgages' },
@@ -31,12 +31,12 @@ export default function SecondMortgagesPage() {
       }}
       heroStats={[
         { value: `${AppConfig.lvr.secondMortgageCombined}%`, label: 'Combined LVR' },
-        { value: 'Same Day', label: 'Approval' },
+        { value: '2 Hours', label: 'Approval' },
       ]}
       keyFeatures={[
         { icon: Landmark, text: 'Behind Your Existing Lender', color: 'bg-amber-500' },
-        { icon: Clock, text: 'Same Day Approval', color: 'bg-blue-500' },
-        { icon: Zap, text: '4-Day Settlement', color: 'bg-green-500' },
+        { icon: Clock, text: 'Approval within 2 hours', color: 'bg-blue-500' },
+        { icon: Zap, text: 'Settlement within 48 hours', color: 'bg-green-500' },
         { icon: Target, text: 'No Refinance Required', color: 'bg-purple-500' },
       ]}
       purposesHeading={['Unlock Equity', 'Without Refinancing']}

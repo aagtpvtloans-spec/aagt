@@ -5,10 +5,10 @@ import { loanProducts } from '@/data/loanProducts';
 import { AppConfig } from '@/utils/AppConfig';
 
 export const metadata: Metadata = {
-  title: 'Same-Day Business Loans Australia',
-  description: `Same-day business loans from ${AppConfig.loanRange.label}. Gold Coast private lender for companies and trustees, rates from ${AppConfig.rates.business}% p.a., 4-day settlement.`,
+  title: '2-Hour Business Loans Australia',
+  description: `Business loans from ${AppConfig.loanRange.label} with approval within 2 hours. Gold Coast private lender for companies and trustees, rates from ${AppConfig.rates.business}% p.a., settlement within 48 hours.`,
   keywords:
-    'business loans Australia, same day approval business loan, private business lender, non-bank business loans, Gold Coast business funding, Brisbane business loans',
+    'business loans Australia, 2 hour approval business loan, private business lender, non-bank business loans, Gold Coast business funding, Brisbane business loans',
   alternates: { canonical: '/business-loans' },
 };
 
@@ -23,7 +23,7 @@ export default function BusinessLoansPage() {
       breadcrumbName="Business Loans"
       eyebrow="Private business lending"
       headline="Business Loans"
-      subHeadline="Same-Day Approval"
+      subHeadline="Approval within 2 hours"
       intro="Private business loans for established companies and trustees. No committees, no delays, just fast decisions when you need capital on the Gold Coast, in Brisbane or elsewhere in Australia."
       heroImage={{
         src: '/images/sean-pollock-PhYq704ffdA.webp',
@@ -31,11 +31,11 @@ export default function BusinessLoansPage() {
       }}
       heroStats={[
         { value: '$10M', label: 'Max Loan' },
-        { value: 'Same Day', label: 'Approval' },
+        { value: '2 Hours', label: 'Approval' },
       ]}
       keyFeatures={[
-        { icon: Clock, text: 'Same Day Approval', color: 'bg-blue-500' },
-        { icon: Zap, text: '4-Day Settlement', color: 'bg-green-500' },
+        { icon: Clock, text: 'Approval within 2 hours', color: 'bg-blue-500' },
+        { icon: Zap, text: 'Settlement within 48 hours', color: 'bg-green-500' },
         { icon: Building, text: 'Direct Lender', color: 'bg-purple-500' },
         { icon: Target, text: 'Minimal Documentation', color: 'bg-orange-500' },
       ]}
@@ -52,7 +52,7 @@ export default function BusinessLoansPage() {
         src: '/images/priscilla-du-preez-XkKCui44iM0.webp',
         alt: 'Two people working together at a table',
       }}
-      purposesStat={{ value: '4 Days', label: 'Settlement' }}
+      purposesStat={{ value: '48 Hours', label: 'Settlement' }}
       imageFirst
     />
   );

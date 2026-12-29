@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 };
 
 const comparisonRows = [
-  { metric: 'Approval decision', aagt: 'Same day', banks: '2 to 8 weeks' },
-  { metric: 'Settlement', aagt: '4 business days', banks: '4 to 12 weeks' },
+  { metric: 'Approval decision', aagt: 'Within 2 hours', banks: '2 to 8 weeks' },
+  { metric: 'Settlement', aagt: 'Within 48 hours', banks: '4 to 12 weeks' },
   { metric: 'Documentation', aagt: 'Minimal', banks: 'Full financials' },
   { metric: 'Decision maker', aagt: 'Direct, in-house', banks: 'Credit committees' },
   { metric: 'Loan term', aagt: AppConfig.terms.label, banks: 'Typically 1 to 30 years' },
@@ -44,8 +44,8 @@ const loanTypes = [
     lvrMax: `Up to ${AppConfig.lvr.firstMortgage}% LVR`,
     href: '/business-loans',
     features: [
-      'Same day approval available',
-      'Settlement within 4 business days',
+      'Approval available within 2 hours',
+      'Settlement within 48 hours',
       'Interest-only repayment options',
       'Direct lender, our own funds',
     ],
@@ -130,8 +130,8 @@ export default function RatesTermsPage() {
 
               <p className="text-xl md:text-2xl text-gray-600 mb-8">
                 Non-bank private lending with rates from {AppConfig.rates.business}% p.a., terms of{' '}
-                {AppConfig.terms.label}, and every fee listed on this page. Same-day approval for
-                companies and trustees Australia-wide.
+                {AppConfig.terms.label}, and every fee listed on this page. Approval within 2 hours
+                for companies and trustees Australia-wide.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">
@@ -186,7 +186,7 @@ export default function RatesTermsPage() {
 
               <div className="absolute -top-6 right-2 sm:-right-6 bg-white p-4 rounded-xl shadow-xl border border-gray-100">
                 <div className="text-center">
-                  <div className="text-xl font-bold text-green-600">Same Day</div>
+                  <div className="text-xl font-bold text-green-600">2 Hours</div>
                   <div className="text-xs text-gray-600">Approval</div>
                 </div>
               </div>

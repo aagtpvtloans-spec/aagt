@@ -8,7 +8,7 @@ const services = [
   {
     icon: DollarSign,
     title: 'Business Loans',
-    description: `Funding from ${AppConfig.loanRange.label} for any worthwhile business purpose. Same day approval with minimal documentation.`,
+    description: `Funding from ${AppConfig.loanRange.label} for any worthwhile business purpose. Approval within 2 hours with minimal documentation.`,
     bgColor: 'bg-gradient-to-br from-blue-50 to-blue-100',
     iconBg: 'bg-blue-500',
     hoverBg: 'hover:from-blue-100 hover:to-blue-200',
@@ -18,7 +18,7 @@ const services = [
     icon: TrendingUp,
     title: 'Investment Loans',
     description:
-      'Flexible funding for property investments, business expansion, or any profitable venture. Settlement in as little as 4 business days.',
+      'Flexible funding for property investments, business expansion, or any profitable venture. Settlement within 48 hours.',
     bgColor: 'bg-gradient-to-br from-emerald-50 to-emerald-100',
     iconBg: 'bg-emerald-500',
     hoverBg: 'hover:from-emerald-100 hover:to-emerald-200',
@@ -56,8 +56,8 @@ export const LuxuryServices = () => {
           </h2>
           <div className="flex justify-center">
             <p className="text-primary-100 font-light max-w-2xl text-center">
-              Non-bank lending for companies and trustees who need same-day approval and flexible
-              funding Australia-wide
+              Non-bank lending for companies and trustees who need approval within 2 hours and
+              flexible funding Australia-wide
             </p>
           </div>
         </div>
@@ -95,7 +95,7 @@ export const LuxuryServices = () => {
 
         <div className="mt-16 text-center">
           <p className="text-primary-100 mb-6">
-            Need funding fast? Start your application now for a same day decision.
+            Need funding fast? Start your application now for a decision within 2 hours.
           </p>
           <Link
             href="/apply"

@@ -6,7 +6,7 @@ import { AppConfig } from '@/utils/AppConfig';
 
 export const metadata: Metadata = {
   title: 'Property Investment Loans Australia',
-  description: `Property investment loans for companies and trustees. Up to ${AppConfig.lvr.firstMortgage}% LVR, rates from ${AppConfig.rates.investment}% p.a., same-day approval Australia-wide.`,
+  description: `Property investment loans for companies and trustees. Up to ${AppConfig.lvr.firstMortgage}% LVR, rates from ${AppConfig.rates.investment}% p.a., approval within 2 hours Australia-wide.`,
   keywords:
     'property investment loans Australia, investment loans, private investment lender, development finance, Gold Coast investment loans, Brisbane property funding',
   alternates: { canonical: '/investment-loans' },
@@ -23,7 +23,7 @@ export default function InvestmentLoansPage() {
       breadcrumbName="Investment Loans"
       eyebrow="Private investment lending"
       headline="Property Investment Loans"
-      subHeadline="Same-Day Approval"
+      subHeadline="Approval within 2 hours"
       intro="Flexible funding for property investments, developments and strategic opportunities, for companies and trustees that need to move quickly Australia-wide."
       heroImage={{
         src: '/images/ryoji-iwata-wUZjnOv7t0g.webp',
@@ -31,11 +31,11 @@ export default function InvestmentLoansPage() {
       }}
       heroStats={[
         { value: `${AppConfig.lvr.firstMortgage}%`, label: 'Max LVR' },
-        { value: 'Same Day', label: 'Approval' },
+        { value: '2 Hours', label: 'Approval' },
       ]}
       keyFeatures={[
-        { icon: Clock, text: 'Same Day Approval', color: 'bg-emerald-500' },
-        { icon: Zap, text: '4-Day Settlement', color: 'bg-blue-500' },
+        { icon: Clock, text: 'Approval within 2 hours', color: 'bg-emerald-500' },
+        { icon: Zap, text: 'Settlement within 48 hours', color: 'bg-blue-500' },
         { icon: Building2, text: 'Portfolio Lending', color: 'bg-purple-500' },
         { icon: Target, text: 'Capitalised Interest', color: 'bg-orange-500' },
       ]}
@@ -52,7 +52,7 @@ export default function InvestmentLoansPage() {
         src: '/images/amina-atar-tAPxuPCThxY.webp',
         alt: 'Person reviewing plans at a desk',
       }}
-      purposesStat={{ value: '4 Days', label: 'Settlement' }}
+      purposesStat={{ value: '48 Hours', label: 'Settlement' }}
       imageFirst
     />
   );

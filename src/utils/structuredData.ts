@@ -12,7 +12,7 @@ export const organizationSchema = {
   logo: getAbsoluteUrl('/images/aagt-logo.png'),
   image: getAbsoluteUrl('/og-image.jpg'),
   description:
-    'Gold Coast private lender offering business loans, investment loans and second mortgages from $150,000 to $10,000,000 with same-day approval and settlement in as little as 4 business days, Australia-wide.',
+    'Gold Coast private lender offering business loans, investment loans and second mortgages from $150,000 to $10,000,000 with approval within 2 hours and settlement within 48 hours, Australia-wide.',
   telephone: AppConfig.phone,
   email: AppConfig.email,
   address: {

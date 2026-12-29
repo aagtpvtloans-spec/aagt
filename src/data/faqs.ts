@@ -36,9 +36,9 @@ export const faqs: FAQItem[] = [
     id: 'approval-time',
     question: 'How quickly can I get approved?',
     answer:
-      'We offer same day approval for most complete applications. Because we lend our own funds there is no committee to wait for. Settlement typically occurs within 4 business days of approval, once your solicitor has witnessed the loan documents.',
+      'We offer approval within 2 hours for most complete applications. Because we lend our own funds there is no committee to wait for. Settlement typically occurs within 48 hours of approval, once your solicitor has witnessed the loan documents.',
     category: 'Application Process',
-    tags: ['approval time', 'fast approval', 'same day', 'quick'],
+    tags: ['approval time', 'fast approval', '2 hour approval', 'quick'],
     featured: true,
     relatedQuestions: ['documentation-required', 'application-process'],
   },
@@ -56,7 +56,7 @@ export const faqs: FAQItem[] = [
     id: 'application-process',
     question: 'What is the application process?',
     answer:
-      'Submit the online application or call us. We assess the security and loan purpose and usually issue an approval the same day. We then prepare the loan documents, your solicitor witnesses them and provides independent legal advice, and we settle, typically within 4 business days.',
+      'Submit the online application or call us. We assess the security and loan purpose and usually issue an approval within 2 hours. We then prepare the loan documents, your solicitor witnesses them and provides independent legal advice, and we settle, typically within 48 hours.',
     category: 'Application Process',
     tags: ['application process', 'steps', 'procedure', 'how to apply'],
     featured: false,
@@ -162,7 +162,7 @@ export const faqs: FAQItem[] = [
     id: 'bank-comparison',
     question: 'How do you compare to banks?',
     answer:
-      'Banks may offer lower headline rates but typically take weeks to approve and settle, require full financials and decide by committee. We approve the same day, settle in as little as 4 business days, need minimal documentation and make decisions in-house. Private lending suits short-term needs where speed and certainty matter more than the lowest rate.',
+      'Banks may offer lower headline rates but typically take weeks to approve and settle, require full financials and decide by committee. We approve within 2 hours, settle within 48 hours, need minimal documentation and make decisions in-house. Private lending suits short-term needs where speed and certainty matter more than the lowest rate.',
     category: 'Comparison & Advantages',
     tags: ['bank comparison', 'advantages', 'speed', 'service'],
     featured: true,

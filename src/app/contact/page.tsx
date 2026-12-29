@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 const keyFeatures = [
-  { icon: Zap, text: 'Same Day Decisions', color: 'bg-blue-500' },
+  { icon: Zap, text: 'Decisions within 2 hours', color: 'bg-blue-500' },
   { icon: Banknote, text: 'Direct Lender', color: 'bg-green-500' },
   { icon: Shield, text: 'Confidential Assessment', color: 'bg-purple-500' },
   { icon: MessageCircle, text: 'Phone, Email or Online', color: 'bg-orange-500' },
@@ -289,7 +289,7 @@ export default function Contact() {
                     <p className="text-gray-600 mb-4">{reason.description}</p>
                     <div className="flex items-center gap-2 text-primary-600">
                       <CheckCircle className="w-4 h-4" aria-hidden="true" />
-                      <span className="text-sm font-medium">Same day assessment</span>
+                      <span className="text-sm font-medium">Assessment within 2 hours</span>
                     </div>
                   </div>
                 </div>

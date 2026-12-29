@@ -14,9 +14,8 @@ const features = [
   },
   {
     icon: Clock,
-    title: 'Same Day Approval',
-    description:
-      'Quick decisions when you need them most, with settlement in as little as 4 business days.',
+    title: 'Approval within 2 hours',
+    description: 'Quick decisions when you need them most, with settlement within 48 hours.',
     bgColor: 'bg-gradient-to-br from-blue-50 to-blue-100',
     iconBg: 'bg-blue-500',
   },
@@ -53,8 +52,8 @@ export const WhyAAGT = () => {
             Why Choose a Non-Bank Private Lender
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Same-day approval, direct decisions and published terms for Australian companies and
-            trustees
+            Approval within 2 hours, direct decisions and published terms for Australian companies
+            and trustees
           </p>
         </motion.div>
 

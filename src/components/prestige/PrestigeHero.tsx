@@ -5,10 +5,10 @@ import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
 
 const keyFeatures = [
-  { icon: Clock, text: 'Same Day Approval' },
+  { icon: Clock, text: 'Approval within 2 hours' },
   { icon: FileCheck, text: 'Minimal Documentation' },
   { icon: Banknote, text: 'Direct Lender – Deal Direct or via Your Broker' },
-  { icon: TrendingUp, text: '4-Day Settlement' },
+  { icon: TrendingUp, text: 'Settlement within 48 hours' },
 ];
 
 export const PrestigeHero = () => {
@@ -25,12 +25,12 @@ export const PrestigeHero = () => {
 
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
               Private Business Lender
-              <span className="block text-primary-700">Same-Day Business Loans</span>
+              <span className="block text-primary-700">2-Hour Business Loans</span>
             </h1>
 
             <p className="text-xl md:text-2xl text-gray-600 mb-8">
               Non-bank private lending from {AppConfig.loanRange.label} for companies and trustees.
-              Same-day approval, no committees, funding Australia-wide from the Gold Coast.
+              Approval within 2 hours, no committees, funding Australia-wide from the Gold Coast.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">
@@ -77,14 +77,14 @@ export const PrestigeHero = () => {
 
             <div className="absolute -bottom-6 left-2 sm:-left-6 bg-white p-6 rounded-xl shadow-xl border border-gray-100">
               <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">4 Days</div>
+                <div className="text-2xl font-bold text-green-600">48 Hours</div>
                 <div className="text-sm text-gray-600">Settlement</div>
               </div>
             </div>
 
             <div className="absolute -top-6 right-2 sm:-right-6 bg-white p-4 rounded-xl shadow-xl border border-gray-100">
               <div className="text-center">
-                <div className="text-xl font-bold text-green-600">Same Day</div>
+                <div className="text-xl font-bold text-green-600">2 Hours</div>
                 <div className="text-xs text-gray-600">Approval</div>
               </div>
             </div>
