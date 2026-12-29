@@ -26,14 +26,14 @@ export const resourceArticles: ResourceArticle[] = [
   {
     slug: 'same-day-approval-checklist',
     path: '/resources/same-day-approval-checklist',
-    title: 'What Same-Day Approval Needs from a Corporate Borrower',
-    shortTitle: 'Same-day approval checklist',
+    title: 'What 2-Hour Approval Needs from a Corporate Borrower',
+    shortTitle: '2-hour approval checklist',
     description:
-      'A plain checklist of the company, security and purpose details a direct lender needs for same day approval on a business loan from a private lender.',
+      'A plain checklist of the company, security and purpose details a direct lender needs for approval within 2 hours on a business loan from a private lender.',
     excerpt:
-      'The company, security and purpose details that let a direct lender assess a complete application on the same business day.',
+      'The company, security and purpose details that let a direct lender assess a complete application within 2 hours.',
     keywords:
-      'same day approval business loan, fast approval private lender, business loan approval time, corporate borrower checklist, private loan documents',
+      '2 hour approval business loan, approval within 2 hours, fast approval private lender, business loan approval time, corporate borrower checklist, private loan documents',
   },
   {
     slug: 'non-bank-commercial-loans',

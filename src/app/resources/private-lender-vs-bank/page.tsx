@@ -15,7 +15,7 @@ export default function PrivateLenderVsBankPage() {
         {
           href: '/business-loans',
           label: 'Business loans',
-          description: `Private business loans from ${AppConfig.loanRange.label} with same-day approval.`,
+          description: `Private business loans from ${AppConfig.loanRange.label} with approval within 2 hours.`,
         },
         {
           href: '/rates',
@@ -25,7 +25,7 @@ export default function PrivateLenderVsBankPage() {
         {
           href: '/apply',
           label: 'Apply online',
-          description: 'Submit a complete application for same-day assessment.',
+          description: 'Submit a complete application for assessment within 2 hours.',
         },
       ]}
     >
@@ -72,14 +72,14 @@ export default function PrivateLenderVsBankPage() {
           estate offered as security, the loan purpose and how the loan will be repaid.
         </p>
         <p className="mb-4">
-          We can approve a complete application on the same day. We do not need two years of
+          We can approve a complete application within 2 hours. We do not need two years of
           financials or tax returns to start that assessment. Identification, entity details,
           security details, existing debt over the security, the amount required, the date funds are
           needed, the purpose and the exit strategy are the core of the file.
         </p>
         <p>
-          Same-day approval applies when the application is complete. Each enquiry is assessed on
-          its merits, and an incomplete file cannot be decided until the missing details arrive.
+          Approval within 2 hours applies when the application is complete. Each enquiry is assessed
+          on its merits, and an incomplete file cannot be decided until the missing details arrive.
         </p>
       </section>
 
@@ -92,10 +92,9 @@ export default function PrivateLenderVsBankPage() {
         </p>
         <p className="mb-4">
           After approval, {AppConfig.name} prepares the loan documents. Your solicitor must witness
-          those documents and provide independent legal advice. Settlement typically occurs within{' '}
-          {AppConfig.turnaround.settlement.toLowerCase()} of approval once the documents are signed.
-          Every loan is secured by a first or second mortgage over Australian real estate, so legal
-          work is part of the process.
+          those documents and provide independent legal advice. Settlement typically occurs within
+          48 hours of approval once the documents are signed. Every loan is secured by a first or
+          second mortgage over Australian real estate, so legal work is part of the process.
         </p>
         <p>
           A bank settlement usually waits on a longer document and valuation cycle after credit

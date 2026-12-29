@@ -80,9 +80,9 @@ export default function NonBankCommercialLoansPage() {
         </h2>
         <p className="mb-4">
           Because we lend our own funds, decisions are made in-house. We can approve a complete
-          application on the same day, and settlement typically follows within{' '}
-          {AppConfig.turnaround.settlement.toLowerCase()} of approval once documents are signed.
-          Documentation covers identification, entity details, security, purpose and exit.
+          application within 2 hours, and settlement typically follows within 48 hours of approval
+          once documents are signed. Documentation covers identification, entity details, security,
+          purpose and exit.
         </p>
         <p>
           Loans range from {AppConfig.loanRange.label}. Terms are {AppConfig.terms.label}. Business

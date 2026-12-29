@@ -20,7 +20,7 @@ const tools = [
   {
     icon: FileText,
     title: 'Application Checklist',
-    description: 'What to have ready before you apply so we can assess your loan the same day.',
+    description: 'What to have ready before you apply so we can assess your loan within 2 hours.',
     href: '#checklist',
     color: 'bg-green-50 text-green-700',
   },
@@ -60,7 +60,7 @@ const tips = [
 const differences = [
   {
     title: 'Speed',
-    aagt: 'Same day approval and settlement in as little as 4 business days.',
+    aagt: 'Approval within 2 hours and settlement within 48 hours.',
     banks: 'Approval in weeks, settlement in one to three months.',
   },
   {
@@ -196,7 +196,7 @@ export default function ResourcesPage() {
             </h2>
             <p className="text-lg text-gray-700">
               We do not need full financials or tax returns. Have the following ready and we can
-              usually give you a decision the same day.
+              usually give you a decision within 2 hours.
             </p>
           </div>
 
@@ -311,7 +311,7 @@ export default function ResourcesPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Apply?</h2>
           <p className="text-xl text-white/90 mb-8">
-            Submit the online application and we will assess it the same business day.
+            Submit the online application and we will assess it within 2 hours.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link

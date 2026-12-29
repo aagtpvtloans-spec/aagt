@@ -112,9 +112,9 @@ export default function SecondMortgageWithoutRefinancingPage() {
           <li>The exit strategy, and whether first-mortgagee consent is likely to be required.</li>
         </ul>
         <p>
-          We can approve a complete file on the same day, and settlement typically follows within{' '}
-          {AppConfig.turnaround.settlement.toLowerCase()} of approval once the solicitor has
-          witnessed the documents. Independent legal advice is required.
+          We can approve a complete file within 2 hours, and settlement typically follows within 48
+          hours of approval once the solicitor has witnessed the documents. Independent legal advice
+          is required.
         </p>
       </section>
 

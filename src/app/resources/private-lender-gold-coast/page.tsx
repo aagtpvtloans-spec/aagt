@@ -81,9 +81,9 @@ export default function PrivateLenderGoldCoastPage() {
         <p className="mb-4">
           From Broadbeach we provide business loans, investment loans and second mortgages from{' '}
           {AppConfig.loanRange.label}. Terms are {AppConfig.terms.label}. Business and investment
-          rates start from {AppConfig.rates.business}% p.a. We can approve a complete application on
-          the same day, and settlement typically follows within{' '}
-          {AppConfig.turnaround.settlement.toLowerCase()} of approval once documents are signed.
+          rates start from {AppConfig.rates.business}% p.a. We can approve a complete application
+          within 2 hours, and settlement typically follows within 48 hours of approval once
+          documents are signed.
         </p>
         <p>
           Investment loans are available to corporate and trustee property investors, including

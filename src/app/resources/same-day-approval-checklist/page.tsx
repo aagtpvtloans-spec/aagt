@@ -30,13 +30,13 @@ export default function SameDayApprovalChecklistPage() {
   return (
     <ResourceArticle
       slug="same-day-approval-checklist"
-      eyebrow="Same day approval business loan"
-      intro="A fast approval from a private lender starts with a complete file. This checklist sets out the company, security and purpose details that let a direct lender decide the same day."
+      eyebrow="Approval within 2 hours"
+      intro="A fast approval from a private lender starts with a complete file. This checklist sets out the company, security and purpose details that let a direct lender decide within 2 hours."
       relatedLinks={[
         {
           href: '/business-loans',
           label: 'Business loans',
-          description: 'Same-day business loans for companies and trustees.',
+          description: 'Business loans for companies and trustees, with approval within 2 hours.',
         },
         {
           href: '/apply',
@@ -51,20 +51,21 @@ export default function SameDayApprovalChecklistPage() {
       ]}
     >
       <section>
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">What same-day approval means</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">
+          What approval within 2 hours means
+        </h2>
         <p className="mb-4">
-          {AppConfig.name} can approve a complete application on the same day because we lend our
-          own funds and decide in-house. Business loan approval time still depends on the file in
-          front of us. A same-day decision is realistic when the corporate borrower, the security
+          {AppConfig.name} can approve a complete application within 2 hours because we lend our own
+          funds and decide in-house. Business loan approval time still depends on the file in front
+          of us. A decision within 2 hours is realistic when the corporate borrower, the security
           and the purpose are clear. If those details are missing, inconsistent or still being
           gathered, the decision waits until the file is complete.
         </p>
         <p>
           We do not need full financial statements or tax returns to assess an application. We do
           need enough information to identify the borrower, understand the security and see how the
-          loan will be repaid. Settlement is a later step, typically within{' '}
-          {AppConfig.turnaround.settlement.toLowerCase()} of approval once your solicitor has
-          witnessed the documents.
+          loan will be repaid. Settlement is a later step, typically within 48 hours of approval
+          once your solicitor has witnessed the documents.
         </p>
       </section>
 
@@ -134,7 +135,7 @@ export default function SameDayApprovalChecklistPage() {
       </section>
 
       <section>
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">After a same-day decision</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">After approval</h2>
         <p>
           Approval comes before settlement. Once we approve, we prepare the loan documents, your
           solicitor witnesses them and provides independent legal advice, and settlement follows.
