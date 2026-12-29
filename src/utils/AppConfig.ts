@@ -17,10 +17,16 @@ export const AppConfig = {
   email: 'aagtpvtloans@gmail.com',
   phone: '+61 461 534 088',
   phoneHref: 'tel:+61461534088',
-  hours: 'Monday to Friday, 9am to 6pm AEST',
-  hoursShort: 'Mon–Fri 9am–6pm AEST',
-  openingHours: 'Mo-Fr 09:00-18:00',
-  responseTime: 'within 8 business hours',
+  hours: '24 hours a day, 7 days a week',
+  hoursShort: 'Available 24/7 — anytime, anywhere',
+  openingHours: 'Mo-Su 00:00-23:59',
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '00:00',
+    closes: '23:59',
+  },
+  responseTime: 'within 2 hours',
 
   // Location
   location: {
@@ -74,6 +80,7 @@ export const AppConfig = {
     'Settlement within 48 hours',
     'Minimal documentation',
     'Direct lender using our own funds',
+    'Available 24/7 — anytime, anywhere',
   ],
 
   // Third-party form delivery. Web3Forms access keys are public by design.

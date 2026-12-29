@@ -172,7 +172,7 @@ export const faqs: FAQItem[] = [
     id: 'private-lender-benefits',
     question: 'What are the benefits of using a private lender?',
     answer:
-      'Speed, flexibility and direct access to the decision maker. Private lenders can consider circumstances that banks cannot, such as recent credit events, incomplete financials or tight settlement deadlines, and can structure the loan around a clear exit rather than long-term serviceability.',
+      'Speed, flexibility and direct access to the decision maker, 24 hours a day, 7 days a week. Private lenders can consider circumstances that banks cannot, such as recent credit events, incomplete financials or tight settlement deadlines, and can structure the loan around a clear exit rather than long-term serviceability.',
     category: 'Comparison & Advantages',
     tags: ['private lender', 'benefits', 'flexibility', 'personal service'],
     featured: false,

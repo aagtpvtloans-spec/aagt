@@ -33,7 +33,7 @@ export default function PrivateLenderQueenslandPage() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">Based in Queensland</h2>
         <p className="mb-4">
           {AppConfig.name} operates from Queensland. Borrowers and brokers deal with us by phone,
-          email or the online application, during {AppConfig.hours}.
+          email or the online application, {AppConfig.hours}.
         </p>
         <p>
           Company directors in Queensland can speak with a private lender based in the same state.

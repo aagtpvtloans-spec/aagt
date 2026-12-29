@@ -23,6 +23,7 @@ export const organizationSchema = {
   },
   areaServed: { '@type': 'Country', name: AppConfig.location.country },
   openingHours: AppConfig.openingHours,
+  openingHoursSpecification: AppConfig.openingHoursSpecification,
   priceRange: AppConfig.loanRange.label,
   slogan: AppConfig.slogan,
   knowsAbout: ['Business Loans', 'Investment Loans', 'Private Lending', 'Second Mortgages'],

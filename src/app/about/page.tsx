@@ -1,4 +1,4 @@
-import { ArrowRight, Award, Clock, DollarSign, Heart, Shield, Target } from 'lucide-react';
+import { ArrowRight, Award, Clock, DollarSign, Globe, Heart, Shield, Target } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -22,6 +22,7 @@ const keyFeatures = [
   { icon: DollarSign, text: 'Our Own Funds', color: 'bg-green-500' },
   { icon: Shield, text: 'Secured Lending Only', color: 'bg-purple-500' },
   { icon: Target, text: 'Personal Service', color: 'bg-orange-500' },
+  { icon: Globe, text: 'Available 24/7', color: 'bg-teal-500' },
 ];
 
 const faqs = [
@@ -91,7 +92,14 @@ export default function About() {
 
               <ul className="grid grid-cols-2 gap-4 max-w-lg mx-auto lg:mx-0">
                 {keyFeatures.map((feature) => (
-                  <li key={feature.text} className="flex items-center gap-3">
+                  <li
+                    key={feature.text}
+                    className={`flex items-center gap-3${
+                      feature.text === 'Available 24/7'
+                        ? ' col-span-2 justify-center lg:justify-start'
+                        : ''
+                    }`}
+                  >
                     <div className={`p-2 ${feature.color} rounded-lg`}>
                       <feature.icon className="h-4 w-4 text-white" aria-hidden="true" />
                     </div>
@@ -186,7 +194,7 @@ export default function About() {
                 We lend our own money, secured by Australian real estate, to corporate and trustee
                 borrowers. Because the people assessing your application are the people funding it,
                 decisions are made in hours rather than weeks and the terms we quote are the terms
-                you get.
+                you get. Talk to the decision-maker directly, 24 hours a day, 7 days a week.
               </p>
             </div>
           </div>
