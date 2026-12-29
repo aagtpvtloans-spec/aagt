@@ -26,7 +26,7 @@ export const AppConfig = {
     opens: '00:00',
     closes: '23:59',
   },
-  responseTime: 'within 8 hours',
+  responseTime: 'within 2 hours',
 
   // Location
   location: {
