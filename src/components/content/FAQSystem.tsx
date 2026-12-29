@@ -3,7 +3,7 @@
 import { ChevronDown, ChevronUp, Filter, MessageCircle, Search, Tag } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useMemo, useState } from 'react';
-import { FullApplicationFormLink } from '@/components/forms/FullApplicationFormLink';
+import { ApplyCtaStack } from '@/components/forms/ApplyCtaStack';
 import { faqCategories } from '@/data/faqs';
 import type { FAQItem } from '@/types/content';
 
@@ -308,7 +308,7 @@ export function FAQSystem({ faqs }: Props) {
       <div className="bg-gray-100 rounded-xl p-6">
         <div className="text-center">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Still have questions?</h3>
-          <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center">
+          <div className="flex flex-col items-center gap-4">
             <Link
               href="/contact"
               className="flex items-center justify-center gap-2 px-6 py-3 bg-primary-700 text-white rounded-lg hover:bg-primary-800 transition-colors"
@@ -316,13 +316,10 @@ export function FAQSystem({ faqs }: Props) {
               <MessageCircle className="w-5 h-5" aria-hidden="true" />
               Contact Us
             </Link>
-            <Link
-              href="/apply"
-              className="flex items-center justify-center gap-2 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              Apply Now
-            </Link>
-            <FullApplicationFormLink variant="faq" compactLabel />
+            <ApplyCtaStack
+              compact
+              primaryClassName="px-6 py-3 bg-primary-700 text-white rounded-lg hover:bg-primary-800 transition-colors"
+            />
           </div>
         </div>
       </div>

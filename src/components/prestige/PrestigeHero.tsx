@@ -1,7 +1,7 @@
-import { ArrowRight, Banknote, Clock, FileCheck, Phone, TrendingUp } from 'lucide-react';
+import { Banknote, Clock, FileCheck, Phone, TrendingUp } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { FullApplicationFormLink } from '@/components/forms/FullApplicationFormLink';
+import { ApplyCtaStack } from '@/components/forms/ApplyCtaStack';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
 
@@ -34,25 +34,14 @@ export const PrestigeHero = () => {
               Approval within 2 hours, no committees, funding Australia-wide from the Gold Coast.
             </p>
 
-            <div className="flex flex-col gap-4 mb-12">
-              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                <Link
-                  href="/apply"
-                  className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  Apply Now
-                  <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/rates"
-                  className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-primary-700 bg-white border-2 border-primary-700 hover:bg-primary-50 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  View Current Rates
-                </Link>
-              </div>
-              <div className="flex justify-center lg:justify-start">
-                <FullApplicationFormLink className="w-full sm:w-auto" />
-              </div>
+            <div className="flex flex-col items-center lg:items-start gap-4 mb-12">
+              <ApplyCtaStack primaryClassName="px-8 py-4 text-lg font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200" />
+              <Link
+                href="/rates"
+                className="inline-flex w-full max-w-md sm:w-auto items-center justify-center px-8 py-4 text-lg font-medium text-primary-700 bg-white border-2 border-primary-700 hover:bg-primary-50 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
+              >
+                View Current Rates
+              </Link>
             </div>
 
             <ul className="grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0">

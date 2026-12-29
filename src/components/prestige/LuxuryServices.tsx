@@ -1,7 +1,7 @@
 import { ArrowRight, DollarSign, Landmark, TrendingUp } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { FullApplicationFormLink } from '@/components/forms/FullApplicationFormLink';
+import { ApplyCtaStack } from '@/components/forms/ApplyCtaStack';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
 
@@ -98,14 +98,11 @@ export const LuxuryServices = () => {
           <p className="text-primary-100 mb-6">
             Need funding fast? Start your application now for a decision within 2 hours.
           </p>
-          <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center">
-            <Link
-              href="/apply"
-              className="inline-flex items-center gap-2 px-8 py-3 bg-primary-700 text-white font-semibold rounded-lg hover:bg-primary-800 focus:ring-4 focus:ring-primary-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
-            >
-              Submit Application
-            </Link>
-            <FullApplicationFormLink variant="secondaryCompact" />
+          <div className="flex justify-center">
+            <ApplyCtaStack
+              compact
+              primaryClassName="px-8 py-3 bg-primary-700 text-white font-semibold rounded-lg hover:bg-primary-800 focus:ring-4 focus:ring-primary-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+            />
           </div>
         </div>
       </div>

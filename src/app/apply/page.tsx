@@ -34,7 +34,9 @@ export default function ApplyPage() {
           </div>
 
           <div className="mb-10 rounded-xl border border-gray-200 bg-gray-50 p-6 text-center">
-            <FullApplicationFormLink className="w-full sm:w-auto" />
+            <div className="flex justify-center">
+              <FullApplicationFormLink className="w-full max-w-md sm:w-auto" />
+            </div>
             <div className="mt-4 text-left sm:text-center">
               <FullApplicationFormNote />
             </div>

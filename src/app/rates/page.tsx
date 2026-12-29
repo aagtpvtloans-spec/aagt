@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { LazyImage } from '@/components/common/LazyImage';
 import { StructuredData } from '@/components/common/StructuredData';
-import { FullApplicationFormLink } from '@/components/forms/FullApplicationFormLink';
+import { ApplyCtaStack } from '@/components/forms/ApplyCtaStack';
 import { AppConfig, formatRate } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
 import { breadcrumbSchema, loanProductSchema } from '@/utils/structuredData';
@@ -273,13 +273,12 @@ export default function RatesTermsPage() {
                   </ul>
                 </div>
 
-                <div className="flex gap-3">
-                  <Link
-                    href="/apply"
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-primary-700 text-white font-medium rounded-lg hover:bg-primary-800 transition-colors"
-                  >
-                    Apply Now
-                  </Link>
+                <div className="flex flex-col gap-3">
+                  <ApplyCtaStack
+                    compact
+                    className="w-full max-w-none sm:w-full sm:min-w-0"
+                    primaryClassName="px-4 py-2 bg-primary-700 text-white font-medium rounded-lg hover:bg-primary-800 transition-colors"
+                  />
                   <Link
                     href={loan.href}
                     className="flex items-center justify-center gap-2 px-4 py-2 bg-white text-slate-700 font-medium rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors"
@@ -368,14 +367,11 @@ export default function RatesTermsPage() {
                 ))}
               </dl>
 
-              <div className="flex flex-col sm:flex-row flex-wrap gap-4">
-                <Link
-                  href="/apply"
-                  className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  Get Your Rate Quote
-                </Link>
-                <FullApplicationFormLink variant="secondaryCompact" compactLabel />
+              <div className="flex flex-col items-start gap-4">
+                <ApplyCtaStack
+                  compact
+                  primaryClassName="px-6 py-3 text-base font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
+                />
                 <Link
                   href="/contact"
                   className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-primary-700 bg-white border-2 border-primary-700 hover:bg-primary-50 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
