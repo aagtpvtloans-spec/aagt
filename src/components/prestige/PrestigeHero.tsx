@@ -1,7 +1,5 @@
 import { Banknote, Clock, FileCheck, Phone, TrendingUp } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { ApplyCtaStack } from '@/components/forms/ApplyCtaStack';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
 
@@ -29,20 +27,10 @@ export const PrestigeHero = () => {
               <span className="block text-primary-700">2-Hour Business Loans</span>
             </h1>
 
-            <p className="text-xl md:text-2xl text-gray-600 mb-8">
+            <p className="text-xl md:text-2xl text-gray-600 mb-12">
               Non-bank private lending from {AppConfig.loanRange.label} for companies and trustees.
               Approval within 2 hours, no committees, funding Australia-wide from the Gold Coast.
             </p>
-
-            <div className="flex flex-col items-center lg:items-start gap-4 mb-12">
-              <ApplyCtaStack primaryClassName="px-8 py-4 text-lg font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200" />
-              <Link
-                href="/rates"
-                className="inline-flex w-full max-w-md sm:w-auto items-center justify-center px-8 py-4 text-lg font-medium text-primary-900 bg-[#FBF3C8] border-2 border-[#EAD98A] hover:bg-[#F5E9A8] hover:border-[#E0CC6E] rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
-              >
-                View Current Rates
-              </Link>
-            </div>
 
             <ul className="grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0">
               {keyFeatures.map((feature) => (
