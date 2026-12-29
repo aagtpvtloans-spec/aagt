@@ -20,7 +20,7 @@ export default function NonBankCommercialLoansPage() {
         {
           href: '/about',
           label: 'About AAGT',
-          description: 'How a Gold Coast direct lender funds company and trustee borrowers.',
+          description: 'How a Queensland direct lender funds company and trustee borrowers.',
         },
         {
           href: '/faq',

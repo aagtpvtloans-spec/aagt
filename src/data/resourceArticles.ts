@@ -60,16 +60,16 @@ export const resourceArticles: ResourceArticle[] = [
       'second mortgage business loans, second mortgage lender Australia, release equity without refinancing, second mortgage working capital, keep first mortgage',
   },
   {
-    slug: 'private-lender-gold-coast',
-    path: '/resources/private-lender-gold-coast',
-    title: 'Private Lending from the Gold Coast for Brisbane, Sydney and Australia-Wide Borrowers',
-    shortTitle: 'Gold Coast private lender',
+    slug: 'private-lender-queensland',
+    path: '/resources/private-lender-queensland',
+    title: 'Private Lending from Queensland for Sydney and Australia-Wide Borrowers',
+    shortTitle: 'Queensland private lender',
     description:
-      'AAGT is a private lender on the Gold Coast, based in Broadbeach, funding companies and trustees in Brisbane, Sydney and across Australia, directly or through a broker.',
+      'AAGT is a private lender based in Queensland, funding companies and trustees in Sydney and across Australia, directly or through a broker.',
     excerpt:
-      'Local presence in Broadbeach, with direct lending to company and trustee borrowers in Brisbane, Sydney and the rest of Australia.',
+      'Based in Queensland, with direct lending to company and trustee borrowers in Sydney and the rest of Australia.',
     keywords:
-      'private lender Gold Coast, private lender Brisbane, private lender Sydney, Broadbeach private lending, Australia-wide private loans',
+      'private lender Queensland, private lender Sydney, Queensland private lending, Australia-wide private loans',
   },
 ];
 

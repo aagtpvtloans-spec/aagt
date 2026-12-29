@@ -280,7 +280,7 @@ export const BaseTemplate = (props: {
                 <ApplyCtaStack
                   className="w-full max-w-md sm:w-full sm:min-w-0"
                   compact
-                  primaryClassName="px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold rounded-xl hover:from-teal-700 hover:to-teal-800 transition-all duration-200 shadow-lg hover:shadow-xl"
+                  primaryClassName="px-6 py-3 text-base bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold rounded-xl hover:from-teal-700 hover:to-teal-800 transition-all duration-200 shadow-lg hover:shadow-xl"
                 />
               </div>
             </div>

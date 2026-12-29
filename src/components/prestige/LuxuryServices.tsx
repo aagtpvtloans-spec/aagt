@@ -98,11 +98,14 @@ export const LuxuryServices = () => {
           <p className="text-primary-100 mb-6">
             Need funding fast? Start your application now for a decision within 2 hours.
           </p>
-          <div className="flex flex-col items-center gap-4">
-            <ApplyCtaStack primaryClassName="px-8 py-4 text-lg font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200" />
+          <div className="mx-auto flex w-full max-w-md flex-col items-stretch gap-2 sm:min-w-[20rem] sm:w-auto">
+            <ApplyCtaStack
+              className="w-full max-w-none sm:w-full sm:min-w-0"
+              primaryClassName="px-8 py-4 text-lg font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
+            />
             <Link
               href="/rates"
-              className="inline-flex w-full max-w-md sm:w-auto items-center justify-center px-8 py-4 text-lg font-medium text-primary-900 bg-[#FBF3C8] border-2 border-[#EAD98A] hover:bg-[#F5E9A8] hover:border-[#E0CC6E] rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
+              className="inline-flex w-full items-center justify-center px-8 py-4 text-lg font-medium text-primary-900 bg-[#FBF3C8] border-2 border-[#EAD98A] hover:bg-[#F5E9A8] hover:border-[#E0CC6E] rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
             >
               View Current Rates
             </Link>

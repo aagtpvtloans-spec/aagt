@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
     title: 'Private Business Lender Australia | AAGT Private Loans',
-    description: `Gold Coast private lender funding companies and trustees from ${AppConfig.loanRange.label}. Approval within 2 hours, settlement within 48 hours, Australia-wide.`,
+    description: `Queensland private lender funding companies and trustees from ${AppConfig.loanRange.label}. Approval within 2 hours, settlement within 48 hours, Australia-wide.`,
     images: [
       {
         url: getAssetPath('/og-image.jpg'),

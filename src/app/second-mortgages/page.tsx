@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Second Mortgage Lender Australia',
   description: `Second mortgages from ${AppConfig.loanRange.label} up to ${AppConfig.lvr.secondMortgageCombined}% combined LVR. Keep your first mortgage. Approval within 2 hours, rates from ${AppConfig.rates.secondMortgage}% p.a.`,
   keywords:
-    'second mortgage lender Australia, second mortgages, equity release private lender, second mortgage Gold Coast, Brisbane second mortgage, caveat loan',
+    'second mortgage lender Australia, second mortgages, equity release private lender, second mortgage Queensland, Queensland second mortgage, caveat loan',
   alternates: { canonical: '/second-mortgages' },
 };
 

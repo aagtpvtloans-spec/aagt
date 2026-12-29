@@ -6,9 +6,9 @@ import { AppConfig } from '@/utils/AppConfig';
 
 export const metadata: Metadata = {
   title: '2-Hour Business Loans Australia',
-  description: `Business loans from ${AppConfig.loanRange.label} with approval within 2 hours. Gold Coast private lender for companies and trustees, rates from ${AppConfig.rates.business}% p.a., settlement within 48 hours.`,
+  description: `Business loans from ${AppConfig.loanRange.label} with approval within 2 hours. Queensland private lender for companies and trustees, rates from ${AppConfig.rates.business}% p.a., settlement within 48 hours.`,
   keywords:
-    'business loans Australia, 2 hour approval business loan, private business lender, non-bank business loans, Gold Coast business funding, Brisbane business loans',
+    'business loans Australia, 2 hour approval business loan, private business lender, non-bank business loans, Queensland business funding, Queensland business loans',
   alternates: { canonical: '/business-loans' },
 };
 
@@ -24,7 +24,7 @@ export default function BusinessLoansPage() {
       eyebrow="Private business lending"
       headline="Business Loans"
       subHeadline="Approval within 2 hours"
-      intro="Private business loans for established companies and trustees. No committees, no delays, just fast decisions when you need capital on the Gold Coast, in Brisbane or elsewhere in Australia."
+      intro="Private business loans for established companies and trustees. No committees, no delays, just fast decisions when you need capital in Queensland or elsewhere in Australia."
       heroImage={{
         src: '/images/sean-pollock-PhYq704ffdA.webp',
         alt: 'Glass office towers viewed from street level',
