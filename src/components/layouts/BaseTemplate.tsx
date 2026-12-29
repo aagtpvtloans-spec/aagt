@@ -45,7 +45,11 @@ export const BaseTemplate = (props: {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
-  const isApplyPage = pathname === '/apply' || pathname === '/apply/';
+  const isApplyPage =
+    pathname === '/apply' ||
+    pathname === '/apply/' ||
+    pathname === '/apply/long-form' ||
+    pathname === '/apply/long-form/';
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);

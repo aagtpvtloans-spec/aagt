@@ -15,6 +15,7 @@ const routes: Array<{
   { path: '/second-mortgages/', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/rates/', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/apply/', priority: 0.9, changeFrequency: 'yearly' },
+  { path: '/apply/long-form/', priority: 0.8, changeFrequency: 'yearly' },
   { path: '/about/', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/contact/', priority: 0.7, changeFrequency: 'yearly' },
   { path: '/faq/', priority: 0.6, changeFrequency: 'monthly' },

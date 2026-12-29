@@ -69,7 +69,7 @@ export const RatesOverview = () => {
           />
           <Link
             href="/rates"
-            className="inline-flex w-full max-w-md sm:w-auto items-center justify-center px-6 py-3 text-base font-medium text-primary-700 bg-white border-2 border-primary-700 hover:bg-primary-50 rounded-lg transition-colors"
+            className="inline-flex w-full max-w-md sm:w-auto items-center justify-center px-6 py-3 text-base font-medium text-primary-900 bg-[#FBF3C8] border-2 border-[#EAD98A] hover:bg-[#F5E9A8] hover:border-[#E0CC6E] rounded-lg transition-colors"
           >
             Full Rates and Fees
             <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />

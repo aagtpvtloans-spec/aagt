@@ -1,9 +1,10 @@
 import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
-import { getAssetPath } from '@/utils/Helpers';
 
 export const FULL_APPLICATION_FORM_PATH = '/forms/aagt-loan-application-form.pdf';
+export const LONG_FORM_APPLICATION_PATH = '/apply/long-form';
 
 const oliveButtonClass =
   'inline-flex w-full items-center justify-center px-8 py-4 text-lg font-medium text-center text-white bg-[#556B2F] hover:bg-[#455826] rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2';
@@ -22,10 +23,8 @@ export const FullApplicationFormLink = ({
   onClick,
 }: FullApplicationFormLinkProps) => {
   return (
-    <a
-      href={getAssetPath(FULL_APPLICATION_FORM_PATH)}
-      target="_blank"
-      rel="noopener"
+    <Link
+      href={LONG_FORM_APPLICATION_PATH}
       className={cn(oliveButtonClass, compact && 'px-4 py-2.5 text-sm sm:text-base', className)}
       onClick={onClick}
     >
@@ -34,6 +33,6 @@ export const FullApplicationFormLink = ({
         className={cn('ml-2 flex-shrink-0', compact ? 'h-4 w-4' : 'h-5 w-5')}
         aria-hidden="true"
       />
-    </a>
+    </Link>
   );
 };
