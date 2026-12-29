@@ -1,4 +1,4 @@
-import { Banknote, Clock, FileCheck, Phone, TrendingUp } from 'lucide-react';
+import { Banknote, Clock, FileCheck, Globe, Phone, TrendingUp } from 'lucide-react';
 import Image from 'next/image';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
@@ -8,6 +8,7 @@ const keyFeatures = [
   { icon: FileCheck, text: 'Minimal Documentation' },
   { icon: Banknote, text: 'Direct Lender – Deal Direct or via Your Broker' },
   { icon: TrendingUp, text: 'Settlement within 48 hours' },
+  { icon: Globe, text: 'Available 24/7 – Anytime, Anywhere' },
 ];
 
 export const PrestigeHero = () => {
@@ -34,7 +35,14 @@ export const PrestigeHero = () => {
 
             <ul className="grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0">
               {keyFeatures.map((feature) => (
-                <li key={feature.text} className="flex items-center gap-2 text-gray-700">
+                <li
+                  key={feature.text}
+                  className={`flex items-center gap-2 text-gray-700${
+                    feature.text.startsWith('Available 24/7')
+                      ? ' col-span-2 justify-center lg:justify-start'
+                      : ''
+                  }`}
+                >
                   <feature.icon
                     className="h-5 w-5 text-primary-600 flex-shrink-0"
                     aria-hidden="true"

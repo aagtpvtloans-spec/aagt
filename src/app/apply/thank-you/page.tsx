@@ -33,7 +33,7 @@ export default function ApplicationThankYouPage() {
           <a href={AppConfig.phoneHref} className="font-semibold text-primary-700 hover:underline">
             {AppConfig.phone}
           </a>{' '}
-          during business hours.
+          any time — we are available 24 hours a day, 7 days a week.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link

@@ -110,7 +110,7 @@ export default function FAQPage() {
             </div>
 
             <p className="mt-8 text-sm text-primary-200">
-              {AppConfig.hours}. We respond {AppConfig.responseTime}.
+              Available {AppConfig.hours}. We respond {AppConfig.responseTime}.
             </p>
           </div>
         </section>

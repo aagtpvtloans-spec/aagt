@@ -31,7 +31,7 @@ const features = [
     icon: Users,
     title: 'Personal Service',
     description:
-      'You deal directly with the people making the lending decision, from first call to settlement.',
+      'You deal directly with the people making the lending decision, from first call to settlement, 24 hours a day, 7 days a week.',
     bgColor: 'bg-gradient-to-br from-purple-50 to-purple-100',
     iconBg: 'bg-purple-500',
   },

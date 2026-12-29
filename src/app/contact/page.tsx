@@ -3,6 +3,7 @@ import {
   Banknote,
   CheckCircle,
   Clock,
+  Globe,
   Mail,
   MessageCircle,
   Phone,
@@ -32,6 +33,7 @@ const keyFeatures = [
   { icon: Banknote, text: 'Direct Lender', color: 'bg-green-500' },
   { icon: Shield, text: 'Confidential Assessment', color: 'bg-purple-500' },
   { icon: MessageCircle, text: 'Phone, Email or Online', color: 'bg-orange-500' },
+  { icon: Globe, text: 'Available 24/7', color: 'bg-teal-500' },
 ];
 
 const contactReasons = [
@@ -88,8 +90,8 @@ export default function Contact() {
               </h1>
 
               <p className="text-xl md:text-2xl text-gray-600 mb-8">
-                Ready to secure business funding? Call us, send an email or use the form below. We
-                respond {AppConfig.responseTime}.
+                Ready to secure business funding? Call us, send an email or use the form below.
+                Available {AppConfig.hours}. We respond {AppConfig.responseTime}.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">
@@ -111,7 +113,14 @@ export default function Contact() {
 
               <ul className="grid grid-cols-2 gap-4 max-w-lg mx-auto lg:mx-0">
                 {keyFeatures.map((feature) => (
-                  <li key={feature.text} className="flex items-center gap-3">
+                  <li
+                    key={feature.text}
+                    className={`flex items-center gap-3${
+                      feature.text === 'Available 24/7'
+                        ? ' col-span-2 justify-center lg:justify-start'
+                        : ''
+                    }`}
+                  >
                     <div className={`p-2 ${feature.color} rounded-lg`}>
                       <feature.icon className="h-4 w-4 text-white" aria-hidden="true" />
                     </div>
@@ -136,8 +145,8 @@ export default function Contact() {
 
               <div className="absolute -bottom-6 left-2 sm:-left-6 bg-white p-6 rounded-xl shadow-xl border border-gray-100">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">8 hrs</div>
-                  <div className="text-sm text-gray-600">Business-hour response</div>
+                  <div className="text-2xl font-bold text-green-600">24/7</div>
+                  <div className="text-sm text-gray-600">Availability</div>
                 </div>
               </div>
 
@@ -246,11 +255,12 @@ export default function Contact() {
                 <div className="inline-flex p-4 bg-amber-500 rounded-full shadow-md mb-4">
                   <Clock className="w-8 h-8 text-white" aria-hidden="true" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">Business Hours</h3>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Available 24/7</h3>
               </div>
               <p className="mb-4 text-xl font-semibold text-gray-900">{AppConfig.hours}</p>
               <p className="text-gray-700 mb-6">
-                Applications submitted online are reviewed during business hours.
+                Talk to the decision-maker directly, 24 hours a day, 7 days a week — including
+                weekends and public holidays.
               </p>
               <ApplyCtaStack
                 compact
