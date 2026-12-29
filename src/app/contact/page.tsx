@@ -254,7 +254,7 @@ export default function Contact() {
               </p>
               <ApplyCtaStack
                 compact
-                primaryClassName="px-6 py-2 bg-primary-700 text-white font-medium rounded-lg hover:bg-primary-800 transition-colors"
+                primaryClassName="px-6 py-2 text-base font-medium bg-primary-700 text-white rounded-lg hover:bg-primary-800 transition-colors"
               />
             </div>
           </div>
@@ -306,9 +306,8 @@ export default function Contact() {
                 <span className="block text-primary-700">All of Australia</span>
               </h2>
               <p className="text-xl text-gray-600 mb-8">
-                Based in {AppConfig.location.locality} on the {AppConfig.location.area},{' '}
-                {AppConfig.location.region}, and funding businesses across Australia. Every enquiry
-                is handled by the people who make the lending decision.
+                Based in {AppConfig.location.region}, and funding businesses across Australia. Every
+                enquiry is handled by the people who make the lending decision.
               </p>
 
               <ul className="space-y-4 mb-8">

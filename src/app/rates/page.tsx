@@ -11,9 +11,9 @@ import { breadcrumbSchema, loanProductSchema } from '@/utils/structuredData';
 
 export const metadata: Metadata = {
   title: 'Private Loan Rates Australia',
-  description: `Private loan rates from ${AppConfig.rates.business}% p.a., terms of ${AppConfig.terms.label}, and a full fee schedule from a Gold Coast non-bank lender.`,
+  description: `Private loan rates from ${AppConfig.rates.business}% p.a., terms of ${AppConfig.terms.label}, and a full fee schedule from a Queensland non-bank lender.`,
   keywords:
-    'private loan rates Australia, business loan interest rates, private lending fees, second mortgage rates, non-bank lender rates Gold Coast',
+    'private loan rates Australia, business loan interest rates, private lending fees, second mortgage rates, non-bank lender rates Queensland',
   alternates: { canonical: '/rates' },
 };
 
@@ -277,11 +277,11 @@ export default function RatesTermsPage() {
                   <ApplyCtaStack
                     compact
                     className="w-full max-w-none sm:w-full sm:min-w-0"
-                    primaryClassName="px-4 py-2 bg-primary-700 text-white font-medium rounded-lg hover:bg-primary-800 transition-colors"
+                    primaryClassName="px-4 py-2 text-sm font-medium bg-primary-700 text-white rounded-lg hover:bg-primary-800 transition-colors"
                   />
                   <Link
                     href={loan.href}
-                    className="flex items-center justify-center gap-2 px-4 py-2 bg-white text-slate-700 font-medium rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors"
+                    className="flex items-center justify-center gap-2 px-4 py-2 text-sm bg-white text-slate-700 font-medium rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors"
                   >
                     Details
                   </Link>

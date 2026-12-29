@@ -8,7 +8,7 @@ export const AppConfig = {
   legalName: 'AAGT Private Loans atf the AAGT Trust',
   abn: '43 730 708 783',
   description:
-    'Gold Coast private lender for Australian companies and trustees. Business loans, investment loans and second mortgages with approval within 2 hours, Australia-wide.',
+    'Queensland private lender for Australian companies and trustees. Business loans, investment loans and second mortgages with approval within 2 hours, Australia-wide.',
   tagline: 'Non-bank private lending for Australian businesses and investors',
   mission: 'Making business and investment funding accessible and straightforward',
   slogan: 'DREAM LESS, DO MORE',
@@ -25,7 +25,7 @@ export const AppConfig = {
   // Location
   location: {
     locality: 'Broadbeach',
-    area: 'Gold Coast',
+    area: 'Queensland',
     region: 'Queensland',
     regionCode: 'QLD',
     country: 'Australia',

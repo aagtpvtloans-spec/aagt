@@ -62,14 +62,15 @@ export const RatesOverview = () => {
           ))}
         </div>
 
-        <div className="flex flex-col items-center gap-4">
+        <div className="mx-auto flex w-full max-w-md flex-col items-stretch gap-2 sm:min-w-[20rem] sm:w-auto">
           <ApplyCtaStack
             compact
+            className="w-full max-w-none sm:w-full sm:min-w-0"
             primaryClassName="px-6 py-3 text-base font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-md transition-colors"
           />
           <Link
             href="/rates"
-            className="inline-flex w-full max-w-md sm:w-auto items-center justify-center px-6 py-3 text-base font-medium text-primary-900 bg-[#FBF3C8] border-2 border-[#EAD98A] hover:bg-[#F5E9A8] hover:border-[#E0CC6E] rounded-lg transition-colors"
+            className="inline-flex w-full items-center justify-center px-6 py-3 text-base font-medium text-primary-900 bg-[#FBF3C8] border-2 border-[#EAD98A] hover:bg-[#F5E9A8] hover:border-[#E0CC6E] rounded-lg transition-colors"
           >
             Full Rates and Fees
             <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />

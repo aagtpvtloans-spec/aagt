@@ -9,8 +9,8 @@ export default function PrivateLenderGoldCoastPage() {
   return (
     <ResourceArticle
       slug="private-lender-gold-coast"
-      eyebrow="Private lender Gold Coast"
-      intro={`${AppConfig.name} is based in ${AppConfig.location.locality} on the ${AppConfig.location.area}. We fund companies and trustees in Brisbane, Sydney and across Australia, directly or through a broker.`}
+      eyebrow="Private lender Queensland"
+      intro={`${AppConfig.name} is based in Queensland. We fund companies and trustees in Sydney and across Australia, directly or through a broker.`}
       relatedLinks={[
         {
           href: '/contact',
@@ -20,7 +20,7 @@ export default function PrivateLenderGoldCoastPage() {
         {
           href: '/about',
           label: 'About AAGT',
-          description: 'A Gold Coast direct lender funding company and trustee borrowers.',
+          description: 'A Queensland direct lender funding company and trustee borrowers.',
         },
         {
           href: '/investment-loans',
@@ -30,28 +30,27 @@ export default function PrivateLenderGoldCoastPage() {
       ]}
     >
       <section>
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Based in Broadbeach</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">Based in Queensland</h2>
         <p className="mb-4">
-          {AppConfig.name} operates from {AppConfig.location.locality}, {AppConfig.location.area},{' '}
-          {AppConfig.location.region}. Borrowers and brokers deal with us by phone, email or the
-          online application, during {AppConfig.hours}.
+          {AppConfig.name} operates from Queensland. Borrowers and brokers deal with us by phone,
+          email or the online application, during {AppConfig.hours}.
         </p>
         <p>
-          Company directors on the Gold Coast can speak with a private lender based in the same
-          region. We assess commercial and investment property used as security, and a complete file
-          can be decided in-house.
+          Company directors in Queensland can speak with a private lender based in the same state.
+          We assess commercial and investment property used as security, and a complete file can be
+          decided in-house.
         </p>
       </section>
 
       <section>
         <h2 className="text-2xl font-bold text-gray-900 mb-4">
-          Funding companies in Brisbane, Sydney and across Australia
+          Funding companies in Sydney and across Australia
         </h2>
         <p className="mb-4">
-          Directors and brokers in Brisbane or Sydney often look for a private lender who can move
-          quickly. What matters is whether the lender can take Australian real estate as security
-          and deal with a company or trustee borrower. We fund those borrowers Australia-wide,
-          including Brisbane and Sydney, from Broadbeach.
+          Directors and brokers in Sydney often look for a private lender who can move quickly. What
+          matters is whether the lender can take Australian real estate as security and deal with a
+          company or trustee borrower. We fund those borrowers Australia-wide, including Sydney,
+          from Queensland.
         </p>
         <p>
           The security property can be in Queensland, New South Wales or elsewhere in Australia. The
@@ -77,9 +76,9 @@ export default function PrivateLenderGoldCoastPage() {
       </section>
 
       <section>
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">What we fund from the Gold Coast</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-4">What we fund from Queensland</h2>
         <p className="mb-4">
-          From Broadbeach we provide business loans, investment loans and second mortgages from{' '}
+          From Queensland we provide business loans, investment loans and second mortgages from{' '}
           {AppConfig.loanRange.label}. Terms are {AppConfig.terms.label}. Business and investment
           rates start from {AppConfig.rates.business}% p.a. We can approve a complete application
           within 2 hours, and settlement typically follows within 48 hours of approval once

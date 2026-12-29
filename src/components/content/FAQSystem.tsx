@@ -318,7 +318,7 @@ export function FAQSystem({ faqs }: Props) {
             </Link>
             <ApplyCtaStack
               compact
-              primaryClassName="px-6 py-3 bg-primary-700 text-white rounded-lg hover:bg-primary-800 transition-colors"
+              primaryClassName="px-6 py-3 text-base font-medium bg-primary-700 text-white rounded-lg hover:bg-primary-800 transition-colors"
             />
           </div>
         </div>

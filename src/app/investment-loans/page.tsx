@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Property Investment Loans Australia',
   description: `Property investment loans for companies and trustees. Up to ${AppConfig.lvr.firstMortgage}% LVR, rates from ${AppConfig.rates.investment}% p.a., approval within 2 hours Australia-wide.`,
   keywords:
-    'property investment loans Australia, investment loans, private investment lender, development finance, Gold Coast investment loans, Brisbane property funding',
+    'property investment loans Australia, investment loans, private investment lender, development finance, Queensland investment loans, Queensland property funding',
   alternates: { canonical: '/investment-loans' },
 };
 

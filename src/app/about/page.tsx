@@ -10,10 +10,10 @@ import { getAssetPath } from '@/utils/Helpers';
 import { breadcrumbSchema, faqSchema, organizationSchema } from '@/utils/structuredData';
 
 export const metadata: Metadata = {
-  title: 'About Our Gold Coast Private Lender',
-  description: `Gold Coast private lender funding companies and trustees from ${AppConfig.loanRange.label}. Decisions within 2 hours Australia-wide, including Brisbane.`,
+  title: 'About Our Queensland Private Lender',
+  description: `Queensland private lender funding companies and trustees from ${AppConfig.loanRange.label}. Decisions within 2 hours Australia-wide.`,
   keywords:
-    'about AAGT private loans, Gold Coast private lender, direct business lender, non-bank lender Queensland, Brisbane private lending',
+    'about AAGT private loans, Queensland private lender, direct business lender, non-bank lender Queensland, Queensland private lending',
   alternates: { canonical: '/about' },
 };
 
@@ -71,13 +71,12 @@ export default function About() {
 
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
                 Direct Private Lender
-                <span className="block text-primary-700">Gold Coast and Australia-Wide</span>
+                <span className="block text-primary-700">Queensland and Australia-Wide</span>
               </h1>
 
               <p className="text-xl md:text-2xl text-gray-600 mb-8">
-                A Gold Coast private lender funding companies and trustees Australia-wide, including
-                Brisbane, with decisions within 2 hours, published rates and a straightforward
-                process.
+                A Queensland private lender funding companies and trustees Australia-wide, with
+                decisions within 2 hours, published rates and a straightforward process.
               </p>
 
               <div className="flex flex-col items-center lg:items-start gap-4 mb-12">

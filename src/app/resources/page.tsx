@@ -152,7 +152,7 @@ export default function ResourcesPage() {
             </h2>
             <p className="text-lg text-gray-700 max-w-3xl mx-auto">
               Plain-English articles for company directors and brokers on approval, eligibility,
-              second mortgages and how we lend Australia-wide from the Gold Coast.
+              second mortgages and how we lend Australia-wide from Queensland.
             </p>
           </div>
 
