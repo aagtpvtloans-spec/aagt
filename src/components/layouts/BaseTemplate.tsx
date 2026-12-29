@@ -87,15 +87,15 @@ export const BaseTemplate = (props: {
           }`}
         >
           <div className="w-full px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16 sm:h-20">
+            <div className="flex justify-between items-center h-[4.5rem] sm:h-24">
               <div className="flex-shrink-0 flex items-center">
                 <Link href="/" className="flex items-center" aria-label={`${AppConfig.name} home`}>
                   <Image
-                    src={getAssetPath('/images/aagt-logo.png')}
+                    src={getAssetPath('/images/aagt-plaque-logo.png')}
                     alt={`${AppConfig.name} logo`}
-                    width={480}
-                    height={234}
-                    className="w-auto h-12 sm:h-16"
+                    width={800}
+                    height={448}
+                    className="w-auto h-16 sm:h-[5.25rem]"
                     priority
                   />
                 </Link>
