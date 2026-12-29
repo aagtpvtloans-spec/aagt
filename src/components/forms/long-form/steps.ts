@@ -97,8 +97,8 @@ export const FORM_STEPS: FormStep[] = [
       { id: 'solicitorEmail', label: 'Company solicitor email', type: 'email' },
       {
         id: 'loanTerm',
-        label: 'Loan term requested',
-        type: 'text',
+        label: 'Loan term requested (months)',
+        type: 'number',
         required: true,
         hint: 'The PDF notes a maximum term of 6 months.',
       },
@@ -178,7 +178,7 @@ export const FORM_STEPS: FormStep[] = [
       { id: 'personalSolicitorPhone', label: 'Personal solicitor phone', type: 'tel' },
       { id: 'personalSolicitorFax', label: 'Personal solicitor fax', type: 'tel' },
       { id: 'personalSolicitorEmail', label: 'Personal solicitor email', type: 'email' },
-      { id: 'confirmLoanTerm', label: 'Confirm loan term requested', type: 'text' },
+      { id: 'confirmLoanTerm', label: 'Confirm loan term requested (months)', type: 'number' },
       { id: 'confirmLoanAmount', label: 'Confirm amount requested', type: 'currency' },
       {
         id: 'guarantorLoanPurpose',

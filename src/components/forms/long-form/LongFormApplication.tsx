@@ -4,6 +4,7 @@ import { AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { AppConfig } from '@/utils/AppConfig';
+import { buildLongFormEmailData } from './emailPayload';
 import { downloadPdf, fillApplicationPdf } from './fillPdf';
 import { SignaturePad } from './SignaturePad';
 import { DECLARATION_STATEMENTS, FORM_STEPS } from './steps';
@@ -16,7 +17,16 @@ const labelClass = 'block text-sm font-medium text-gray-700 mb-2';
 const oliveButtonClass =
   'inline-flex min-h-12 w-full sm:w-auto items-center justify-center px-8 py-4 text-lg font-medium text-white bg-[#556B2F] hover:bg-[#455826] rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const SUBMIT_ERROR =
+  "Sorry, your application didn't send. Please try again, or download a copy and email it to aagtpvtloans@gmail.com.";
+
+const todayIso = () =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Australia/Brisbane',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 
 const emptyDraft = (): LongFormDraft => ({
   step: 0,
@@ -203,24 +213,6 @@ export default function LongFormApplication() {
     return '';
   };
 
-  const buildEmailData = () => {
-    const data: Record<string, string> = {
-      email: draft.values.email || '',
-      borrowingEntity: draft.values.borrowingEntity || '',
-      formType: 'Long Form Application',
-    };
-    for (const formStep of FORM_STEPS) {
-      for (const field of formStep.fields) {
-        data[field.label] = draft.values[field.id] || '';
-      }
-    }
-    for (const [id, signature] of Object.entries(draft.signatures)) {
-      data[`${id}_typedName`] = signature.typedName;
-      data[`${id}_png`] = signature.pngDataUrl;
-    }
-    return data;
-  };
-
   const handleSubmit = async () => {
     const problem = validateDeclarations();
     if (problem) {
@@ -232,23 +224,20 @@ export default function LongFormApplication() {
     try {
       const bytes = await fillApplicationPdf(draft);
       setPdfBytes(bytes);
-      const file = new File([bytes], 'aagt-long-form-application.pdf', { type: 'application/pdf' });
       const { submitForm } = await import('@/lib/form-handler');
-      await submitForm({
+      const result = await submitForm({
         kind: 'long-application',
-        data: buildEmailData(),
-        attachment: file,
-        onError: (message) => setError(message),
+        data: await buildLongFormEmailData(draft),
       });
+      if (result?.success !== true) {
+        setError(SUBMIT_ERROR);
+        return;
+      }
       localStorage.removeItem(STORAGE_KEY);
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (submitError) {
-      setError(
-        submitError instanceof Error
-          ? submitError.message
-          : 'Submission failed. Please try again or email us directly.'
-      );
+    } catch {
+      setError(SUBMIT_ERROR);
     } finally {
       setIsSubmitting(false);
     }
@@ -306,10 +295,21 @@ export default function LongFormApplication() {
       {error && (
         <div
           role="alert"
-          className="mb-6 flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800"
+          className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800"
         >
-          <AlertCircle className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
-          <p className="font-medium">{error}</p>
+          <div className="flex items-center gap-3">
+            <AlertCircle className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+            <p className="font-medium">{error}</p>
+          </div>
+          {pdfBytes && (
+            <button
+              type="button"
+              className={`${oliveButtonClass} mt-4`}
+              onClick={() => downloadPdf(pdfBytes, 'aagt-long-form-application.pdf')}
+            >
+              Download a copy of your application
+            </button>
+          )}
         </div>
       )}
 
@@ -349,6 +349,7 @@ export default function LongFormApplication() {
               id="corpInitials"
               label="Corporate signatory initials"
               compact
+              required
               value={signatureValue(draft, 'corpInitials')}
               onChange={(value) => setSignature('corpInitials', value)}
             />
@@ -356,6 +357,7 @@ export default function LongFormApplication() {
               id="director1Initials"
               label="Director / guarantor 1 initials"
               compact
+              required
               value={signatureValue(draft, 'director1Initials')}
               onChange={(value) => setSignature('director1Initials', value)}
             />
@@ -370,12 +372,14 @@ export default function LongFormApplication() {
             <SignaturePad
               id="corpSignature"
               label="Signature for corporate borrower"
+              required
               value={signatureValue(draft, 'corpSignature')}
               onChange={(value) => setSignature('corpSignature', value)}
             />
             <SignaturePad
               id="director1Signature"
               label="Director / guarantor 1 signature"
+              required
               value={signatureValue(draft, 'director1Signature')}
               onChange={(value) => setSignature('director1Signature', value)}
             />
@@ -396,6 +400,7 @@ export default function LongFormApplication() {
             <SignaturePad
               id="bpdApplicantSignature"
               label="Business purpose declaration: applicant signature"
+              required
               value={signatureValue(draft, 'bpdApplicantSignature')}
               onChange={(value) => setSignature('bpdApplicantSignature', value)}
             />
@@ -425,6 +430,7 @@ export default function LongFormApplication() {
             <SignaturePad
               id="privacyBorrower1Signature"
               label="Privacy consent: applicant signature"
+              required
               value={signatureValue(draft, 'privacyBorrower1Signature')}
               onChange={(value) => setSignature('privacyBorrower1Signature', value)}
             />

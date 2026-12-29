@@ -7,8 +7,9 @@ const splitDate = (value: string) => {
 
 const signedLabel = (signature: SignatureValue | undefined) => {
   if (!signature) return '';
+  if (signature.pngDataUrl && signature.mode === 'draw') return '';
   if (signature.typedName.trim()) return signature.typedName.trim();
-  return signature.pngDataUrl ? 'Signed' : '';
+  return '';
 };
 
 const initialsLabel = (signature: SignatureValue | undefined) => {
