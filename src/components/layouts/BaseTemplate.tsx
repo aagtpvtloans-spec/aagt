@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useState } from 'react';
+import { FullApplicationFormLink } from '@/components/forms/FullApplicationFormLink';
 import { PageTransition } from '@/components/ui/PageTransition';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
@@ -179,6 +180,11 @@ export const BaseTemplate = (props: {
                       >
                         Apply for a Loan
                       </Link>
+                      <FullApplicationFormLink
+                        variant="menu"
+                        compactLabel
+                        onClick={closeMobileMenu}
+                      />
                       <a
                         href={AppConfig.phoneHref}
                         className="flex w-full items-center justify-center gap-2 bg-gray-100 text-gray-800 text-center py-4 px-6 rounded-xl text-lg font-semibold hover:bg-gray-200 transition-colors duration-200"
@@ -274,12 +280,15 @@ export const BaseTemplate = (props: {
                   <li className="text-sm">{AppConfig.hoursShort}</li>
                   <li className="text-sm">We respond {AppConfig.responseTime}.</li>
                 </ul>
-                <Link
-                  href="/apply"
-                  className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold rounded-xl hover:from-teal-700 hover:to-teal-800 transition-all duration-200 shadow-lg hover:shadow-xl"
-                >
-                  Apply Now
-                </Link>
+                <div className="flex flex-col items-start gap-3">
+                  <Link
+                    href="/apply"
+                    className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 text-white font-semibold rounded-xl hover:from-teal-700 hover:to-teal-800 transition-all duration-200 shadow-lg hover:shadow-xl"
+                  >
+                    Apply Now
+                  </Link>
+                  <FullApplicationFormLink variant="footer" compactLabel />
+                </div>
               </div>
             </div>
 

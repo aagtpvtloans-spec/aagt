@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { LazyImage } from '@/components/common/LazyImage';
 import { StructuredData } from '@/components/common/StructuredData';
 import ContactForm from '@/components/forms/ContactForm';
+import { FullApplicationFormLink } from '@/components/forms/FullApplicationFormLink';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
 import { breadcrumbSchema, organizationSchema } from '@/utils/structuredData';
@@ -252,13 +253,16 @@ export default function Contact() {
               <p className="text-gray-700 mb-6">
                 Applications submitted online are reviewed during business hours.
               </p>
-              <Link
-                href="/apply"
-                className="inline-flex items-center gap-2 px-6 py-2 bg-primary-700 text-white font-medium rounded-lg hover:bg-primary-800 transition-colors"
-              >
-                Apply Online
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                <Link
+                  href="/apply"
+                  className="inline-flex items-center gap-2 px-6 py-2 bg-primary-700 text-white font-medium rounded-lg hover:bg-primary-800 transition-colors"
+                >
+                  Apply Online
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+                <FullApplicationFormLink variant="secondaryCompact" compactLabel />
+              </div>
             </div>
           </div>
         </div>
@@ -328,7 +332,7 @@ export default function Contact() {
                 ))}
               </ul>
 
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-4">
                 <a
                   href={AppConfig.phoneHref}
                   className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
@@ -341,6 +345,7 @@ export default function Contact() {
                 >
                   Apply Online Now
                 </Link>
+                <FullApplicationFormLink variant="secondaryCompact" compactLabel />
               </div>
             </div>
 

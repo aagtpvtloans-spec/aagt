@@ -2,6 +2,7 @@ import { ArrowRight, FileText, HelpCircle, Percent } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StructuredData } from '@/components/common/StructuredData';
+import { FullApplicationFormLink } from '@/components/forms/FullApplicationFormLink';
 import { featuredFAQs } from '@/data/faqs';
 import { resourceArticles } from '@/data/resourceArticles';
 import { AppConfig } from '@/utils/AppConfig';
@@ -101,7 +102,7 @@ export default function ResourcesPage() {
           <p className="text-xl md:text-2xl text-white/90 mb-8 max-w-3xl mx-auto">
             What to prepare, what it costs and how a private lender differs from the banks
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center">
             <Link
               href="/apply"
               className="inline-flex items-center justify-center px-8 py-4 text-lg font-bold rounded-lg text-primary-700 bg-white hover:bg-gray-100 focus:ring-4 focus:ring-white/50 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
@@ -109,6 +110,7 @@ export default function ResourcesPage() {
               Apply Now
               <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
             </Link>
+            <FullApplicationFormLink variant="onDark" />
             <a
               href="#checklist"
               className="inline-flex items-center justify-center px-8 py-4 text-lg font-bold rounded-lg text-white border-2 border-white hover:bg-white hover:text-primary-700 focus:ring-4 focus:ring-white/50 transition-all duration-200"
@@ -313,13 +315,14 @@ export default function ResourcesPage() {
           <p className="text-xl text-white/90 mb-8">
             Submit the online application and we will assess it within 2 hours.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center">
             <Link
               href="/apply"
               className="inline-flex items-center justify-center px-8 py-4 text-lg font-bold rounded-lg text-primary-900 bg-white hover:bg-gray-100 transition-colors"
             >
               Start Application
             </Link>
+            <FullApplicationFormLink variant="onDarkCompact" />
             <a
               href={AppConfig.phoneHref}
               className="inline-flex items-center justify-center px-8 py-4 text-lg font-bold rounded-lg text-white border-2 border-white hover:bg-white hover:text-primary-900 transition-colors"

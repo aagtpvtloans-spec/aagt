@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { FullApplicationFormLink } from '@/components/forms/FullApplicationFormLink';
 import { AppConfig, formatRate } from '@/utils/AppConfig';
 
 export const rateCards = [
@@ -61,7 +62,7 @@ export const RatesOverview = () => {
           ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center">
           <Link
             href="/rates"
             className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-primary-700 hover:bg-primary-800 rounded-lg shadow-md transition-colors"
@@ -75,6 +76,7 @@ export const RatesOverview = () => {
           >
             Apply Now
           </Link>
+          <FullApplicationFormLink variant="secondaryCompact" compactLabel />
         </div>
 
         <p className="mt-10 text-xs text-gray-500 text-center max-w-3xl mx-auto">
