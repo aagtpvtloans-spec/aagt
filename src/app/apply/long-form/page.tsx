@@ -1,4 +1,3 @@
-import { Download } from 'lucide-react';
 import type { Metadata } from 'next';
 import { StructuredData } from '@/components/common/StructuredData';
 import { FULL_APPLICATION_FORM_PATH } from '@/components/forms/FullApplicationFormLink';
@@ -14,17 +13,35 @@ export const metadata: Metadata = {
   alternates: { canonical: '/apply/long-form' },
 };
 
+const textLinkClass =
+  'font-semibold text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 rounded-sm';
+
+const adobeReaderLinks = [
+  {
+    href: 'https://apps.apple.com/app/adobe-acrobat-reader-pdf-maker/id469337564',
+    label: 'App Store',
+  },
+  {
+    href: 'https://play.google.com/store/apps/details?id=com.adobe.reader',
+    label: 'Google Play',
+  },
+  {
+    href: 'https://get.adobe.com/reader/',
+    label: 'desktop',
+  },
+] as const;
+
 const steps = [
   {
-    title: 'Open and complete the form',
+    title: 'Download and complete the form',
     body: (
       <>
-        Open and complete it in the free{' '}
+        Download the form, then complete it in the free{' '}
         <a
           href="https://get.adobe.com/reader/"
           target="_blank"
           rel="noopener"
-          className="font-semibold text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 rounded-sm"
+          className={textLinkClass}
         >
           Adobe Acrobat Reader
         </a>{' '}
@@ -41,10 +58,7 @@ const steps = [
     body: (
       <>
         Email the completed form to{' '}
-        <a
-          href={`mailto:${AppConfig.email}`}
-          className="font-semibold text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 rounded-sm"
-        >
+        <a href={`mailto:${AppConfig.email}`} className={textLinkClass}>
           {AppConfig.email}
         </a>{' '}
         and we’ll be in touch. Approval within 2 hours.
@@ -75,24 +89,56 @@ export default function LongFormApplicationPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-6 sm:p-8 text-center mb-12">
+          <div className="rounded-xl border border-gray-200 bg-gray-50 p-6 sm:p-8 text-center mb-6">
             <a
               href={pdfHref}
-              target="_blank"
-              rel="noopener"
+              download="aagt-loan-application-form.pdf"
               className="inline-flex w-full sm:w-auto items-center justify-center px-8 py-4 text-lg font-medium text-white bg-[#556B2F] hover:bg-[#455826] rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2"
             >
-              Open the Application Form (PDF)
+              Download the Application Form (PDF)
             </a>
             <p className="mt-4">
-              <a
-                href={pdfHref}
-                download="aagt-loan-application-form.pdf"
-                className="inline-flex items-center gap-2 font-semibold text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 rounded-sm"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                Download PDF
+              <a href={pdfHref} className={`inline-flex items-center gap-2 ${textLinkClass}`}>
+                View the form in your browser
               </a>
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm mb-12">
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">How to fill in the form</h2>
+            <ol className="list-decimal space-y-4 pl-5 text-gray-600 leading-relaxed">
+              <li>
+                Recommended: install the free Adobe Acrobat Reader app (
+                {adobeReaderLinks.map((link, index) => (
+                  <span key={link.href}>
+                    {index > 0 ? (index === adobeReaderLinks.length - 1 ? ', or ' : ', ') : null}
+                    <a href={link.href} target="_blank" rel="noopener" className={textLinkClass}>
+                      {link.label}
+                    </a>
+                  </span>
+                ))}
+                ).
+              </li>
+              <li>
+                On iPhone or iPad: tap Download, then open the file in Acrobat Reader (or the Files
+                app). Tap into each box to type, use the next and previous arrows to move between
+                boxes, then draw or type your signature and initial each box.
+              </li>
+              <li>
+                On a computer: download the form, open it in Adobe Acrobat Reader, click into each
+                box to type, then draw or type your signature and initial each box.
+              </li>
+              <li>
+                Save the completed form and email it to{' '}
+                <a href={`mailto:${AppConfig.email}`} className={textLinkClass}>
+                  {AppConfig.email}
+                </a>
+                .
+              </li>
+            </ol>
+            <p className="mt-4 text-gray-600 leading-relaxed">
+              Safari’s built-in preview can’t fill in forms. Download the PDF and open it in Acrobat
+              Reader or the Files app instead.
             </p>
           </div>
 
