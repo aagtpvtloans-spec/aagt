@@ -3,6 +3,7 @@ import { Great_Vibes } from 'next/font/google';
 import { StructuredData } from '@/components/common/StructuredData';
 import { FULL_APPLICATION_FORM_PATH } from '@/components/forms/FullApplicationFormLink';
 import LongFormApplication from '@/components/forms/long-form/LongFormApplication';
+import { PdfDownloadButton } from '@/components/forms/long-form/PdfDownloadButton';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
 import { breadcrumbSchema } from '@/utils/structuredData';
@@ -31,11 +32,11 @@ export default function LongFormApplicationPage() {
     <>
       <StructuredData data={breadcrumbSchema(breadcrumbs)} />
 
-      <section className="py-12 sm:py-20">
+      <section className="py-12 sm:py-16">
         <span className={`${signatureFont.className} hidden`} aria-hidden="true">
           Signature
         </span>
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 text-center">
             <h1 className="mb-4 text-4xl font-bold text-gray-900">Long Form Application</h1>
             <p className="text-lg leading-relaxed text-gray-600">
@@ -57,18 +58,7 @@ export default function LongFormApplicationPage() {
               </a>
               . Safari’s built-in preview cannot fill in forms.
             </p>
-            <a
-              href={pdfHref}
-              download="aagt-loan-application-form.pdf"
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border-2 border-[#556B2F] px-6 py-3 font-medium text-[#556B2F] sm:w-auto"
-            >
-              Download the Application Form (PDF)
-            </a>
-            <p className="mt-4">
-              <a href={pdfHref} className={textLinkClass}>
-                View the form in your browser
-              </a>
-            </p>
+            <PdfDownloadButton href={pdfHref} />
             <p className="mt-4 text-sm text-gray-600">
               Acrobat Reader:{' '}
               <a

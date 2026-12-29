@@ -1,4 +1,4 @@
-import { FORM_STEPS } from './steps';
+import { FORM_PAGES } from './pages';
 import type { LongFormDraft, SignatureValue } from './types';
 
 const MAX_PAYLOAD_CHARS = 60_000;
@@ -53,16 +53,39 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
     submittedAt: when,
   };
 
-  for (const formStep of FORM_STEPS) {
-    const lines = formStep.fields
-      .map((field) => {
-        const value = draft.values[field.id]?.trim();
-        return value ? `${field.label}: ${value}` : '';
-      })
-      .filter(Boolean);
-    if (lines.length > 0) {
-      data[formStep.title] = lines.join('\n');
+  for (const page of FORM_PAGES) {
+    const lines: string[] = [];
+    for (const section of page.sections) {
+      if (section.kind === 'fields') {
+        for (const cell of section.cells) {
+          const value = draft.values[cell.field.id]?.trim();
+          if (value) lines.push(`${cell.field.label}: ${value}`);
+        }
+      }
+      if (section.kind === 'signLine') {
+        const name = draft.values[section.line.name.id]?.trim();
+        const date = draft.values[section.line.date.id]?.trim();
+        if (name) lines.push(`${section.line.name.label}: ${name}`);
+        if (date) lines.push(`${section.line.date.label}: ${date}`);
+      }
+      if (section.kind === 'assets') {
+        for (const row of section.rows) {
+          const parts = [row.address, row.value, row.detail, row.owner]
+            .map((id) => (id ? draft.values[id]?.trim() : ''))
+            .filter(Boolean);
+          if (parts.length > 0) lines.push(`${row.label}: ${parts.join(' | ')}`);
+        }
+      }
+      if (section.kind === 'liabilities') {
+        for (const row of section.rows) {
+          const parts = ['Limit', 'Lender', 'Outstanding', 'Payment']
+            .map((suffix) => draft.values[`${row.prefix}${suffix}`]?.trim())
+            .filter(Boolean);
+          if (parts.length > 0) lines.push(`${row.label}: ${parts.join(' | ')}`);
+        }
+      }
     }
+    if (lines.length > 0) data[page.name] = lines.join('\n');
   }
 
   const signatureLabels: Record<string, string> = {
