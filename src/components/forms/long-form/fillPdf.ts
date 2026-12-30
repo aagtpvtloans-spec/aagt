@@ -17,17 +17,22 @@ const dataUrlToBytes = (dataUrl: string) => {
 
 const fontSizeForField = (width: number, height: number, value: string) => {
   const byHeight = Math.max(5, Math.min(8, Math.floor(height - 4)));
-  const byWidth = Math.max(5, Math.floor((width - 4) / Math.max(value.length * 0.52, 1)));
+  const byWidth = Math.max(5, Math.floor((width - 6) / Math.max(value.length * 0.6, 1)));
   return Math.min(byHeight, byWidth);
 };
 
-const wrappedLineCount = (width: number, size: number, value: string) => {
-  const charsPerLine = Math.max(1, Math.floor((width - 4) / Math.max(size * 0.52, 1)));
+const wrappedLineCount = (
+  width: number,
+  size: number,
+  value: string,
+  font: { widthOfTextAtSize: (text: string, size: number) => number }
+) => {
+  const maxWidth = Math.max(8, width - 10);
   return value.split(/\s+/).reduce(
     (lines, word) => {
       const current = lines[lines.length - 1] || '';
       const next = current ? `${current} ${word}` : word;
-      if (next.length <= charsPerLine) {
+      if (font.widthOfTextAtSize(next, size) <= maxWidth) {
         lines[lines.length - 1] = next;
         return lines;
       }
@@ -38,13 +43,97 @@ const wrappedLineCount = (width: number, size: number, value: string) => {
   ).length;
 };
 
-const fontSizeThatFits = (width: number, height: number, value: string) => {
+const fontSizeThatFits = (
+  width: number,
+  height: number,
+  value: string,
+  font: { widthOfTextAtSize: (text: string, size: number) => number }
+) => {
   for (let size = Math.min(8, Math.max(5, Math.floor(height - 4))); size >= 5; size -= 1) {
-    const lines = wrappedLineCount(width, size, value);
-    if (lines * (size + 1.5) <= height - 2) return size;
+    const lines = wrappedLineCount(width, size, value, font);
+    const widestWord = Math.max(
+      ...value.split(/\s+/).map((word) => font.widthOfTextAtSize(word, size)),
+      0
+    );
+    const unwrapped = font.widthOfTextAtSize(value, size);
+    if (unwrapped <= width - 10 && lines * (size + 1.5) <= height - 2) return size;
+    if (widestWord <= width - 10 && lines > 1 && lines * (size + 1.5) <= height - 2) return size;
   }
   return 5;
 };
+
+const MONEY_FIELDS = new Set([
+  'businessinvestment_0_1_1_1_2_0',
+  'businessinvestment_0_1_1_1_4_1_0_0',
+  'businessinvestment_0_1_1_1_4_1_1_0',
+  'businessinvestment_0_1_1_1_4_0_1_1_0_0',
+  'businessinvestment_0_1_1_1_4_0_2_1_0_0_0',
+  'p2_motor_vehicle_value_1',
+  'businessinvestment_0_1_1_1_4_0_1_1_1_0',
+  'p2_shares_value_1',
+  'businessinvestment_0_1_1_1_4_0_1_1_2_0',
+  'p2_other_asset_value_1',
+  'businessinvestment_0_1_1_1_4_0_1_1_3_0',
+  'businessinvestment_0_1_1_1_4_0_0_1_0',
+  'businessinvestment_0_1_1_1_4_0_3_1_0',
+  'businessinvestment_0_1_1_1_4_0_4_1_0',
+  'businessinvestment_0_1_1_1_4_0_0_1_1',
+  'businessinvestment_0_1_1_1_4_0_3_1_1',
+  'businessinvestment_0_1_1_1_4_0_4_1_1',
+  'businessinvestment_0_1_1_1_4_0_0_1_2',
+  'businessinvestment_0_1_1_1_4_0_3_1_2',
+  'businessinvestment_0_1_1_1_4_0_4_1_2',
+  'businessinvestment_0_1_1_1_4_0_0_1_4',
+  'businessinvestment_0_1_1_1_4_0_3_1_4',
+  'businessinvestment_0_1_1_1_4_0_4_1_4',
+  'businessinvestment_0_1_1_1_4_0_0_1_5',
+  'businessinvestment_0_1_1_1_4_0_3_1_5',
+  'businessinvestment_0_1_1_1_4_0_4_1_5',
+  'businessinvestment_0_1_1_1_4_0_0_1_6',
+  'businessinvestment_0_1_1_1_4_0_3_1_6',
+  'businessinvestment_0_1_1_1_4_0_4_1_6',
+  'businessinvestment_0_1_1_1_4_0_0_1_3',
+  'businessinvestment_0_1_1_1_4_0_3_1_3',
+  'businessinvestment_0_1_1_1_4_0_4_1_3',
+  'businessinvestment_0_1_1_1_4_0_0_1_7_0',
+  'businessinvestment_0_1_1_1_4_0_3_1_7_0',
+  'businessinvestment_0_1_1_1_4_0_4_1_7_0',
+  'businessinvestment_0_1_1_1_4_0_4_0_3_0_8_0',
+  'businessinvestment_0_1_1_1_4_1_0_1',
+  'businessinvestment_0_1_1_1_4_1_1_1',
+  'businessinvestment_0_1_1_1_4_0_1_1_0_1',
+  'businessinvestment_0_1_1_1_4_0_2_1_0_1',
+  'p4_motor_vehicle_value_1',
+  'businessinvestment_0_1_1_1_4_0_1_1_1_1',
+  'p4_shares_value_1',
+  'businessinvestment_0_1_1_1_4_0_1_1_2_1',
+  'p4_super_value_1',
+  'p4_super_value_2',
+  'businessinvestment_0_1_1_1_4_0_0_1_7_1_0',
+  'businessinvestment_0_1_1_1_4_0_3_1_7_1_0',
+  'businessinvestment_0_1_1_1_4_0_4_1_7_1_0',
+  'businessinvestment_0_1_1_1_4_0_0_1_7_1_1',
+  'businessinvestment_0_1_1_1_4_0_3_1_7_1_1',
+  'businessinvestment_0_1_1_1_4_0_4_1_7_1_1',
+  'businessinvestment_0_1_1_1_4_0_0_1_7_1_2',
+  'businessinvestment_0_1_1_1_4_0_3_1_7_1_2',
+  'businessinvestment_0_1_1_1_4_0_4_1_7_1_2',
+  'businessinvestment_0_1_1_1_4_0_0_1_7_1_3',
+  'businessinvestment_0_1_1_1_4_0_3_1_7_1_3',
+  'businessinvestment_0_1_1_1_4_0_4_1_7_1_3',
+  'businessinvestment_0_1_1_1_4_0_0_1_7_1_4',
+  'businessinvestment_0_1_1_1_4_0_3_1_7_1_4',
+  'businessinvestment_0_1_1_1_4_0_4_1_7_1_4',
+  'businessinvestment_0_1_1_1_4_0_0_1_7_1_5',
+  'businessinvestment_0_1_1_1_4_0_3_1_7_1_5',
+  'businessinvestment_0_1_1_1_4_0_4_1_7_1_5',
+  'businessinvestment_0_1_1_1_4_0_0_1_7_1_6',
+  'businessinvestment_0_1_1_1_4_0_3_1_7_1_6',
+  'businessinvestment_0_1_1_1_4_0_4_1_7_1_6',
+  'businessinvestment_0_1_1_1_4_0_0_1_7_1_7',
+  'businessinvestment_0_1_1_1_4_0_3_1_7_1_7',
+  'businessinvestment_0_1_1_1_4_0_4_1_7_1_7',
+]);
 
 const ASSET_FONT_GROUPS = [
   [
@@ -90,6 +179,45 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
       .filter(([signatureId]) => Boolean(draft.signatures[signatureId]?.pngDataUrl))
       .flatMap(([, fieldNames]) => fieldNames)
   );
+  const rowWidgets: {
+    page: unknown;
+    rect: { x: number; y: number; width: number; height: number };
+  }[] = [];
+  for (const field of form.getFields()) {
+    try {
+      for (const widget of field.acroField.getWidgets()) {
+        rowWidgets.push({ page: widget.P(), rect: widget.getRectangle() });
+      }
+    } catch {
+      // Checkboxes and other fields still contribute their row bounds.
+    }
+  }
+  for (const name of MONEY_FIELDS) {
+    try {
+      const field = form.getTextField(name);
+      for (const widget of field.acroField.getWidgets()) {
+        const rect = widget.getRectangle();
+        const page = widget.P();
+        let top = rect.y + rect.height;
+        for (const other of rowWidgets) {
+          if (other.page !== page) continue;
+          if (Math.abs(other.rect.y - rect.y) > 4) continue;
+          top = Math.max(top, other.rect.y + other.rect.height);
+        }
+        if (top > rect.y + rect.height + 0.5) {
+          widget.setRectangle({
+            x: rect.x,
+            y: rect.y,
+            width: rect.width,
+            height: top - rect.y,
+          });
+        }
+      }
+    } catch {
+      // Leave the original box if a money field is missing.
+    }
+  }
+
   const groupSize = new Map<string, number>();
   for (const group of ASSET_FONT_GROUPS) {
     let size = 8;
@@ -98,7 +226,7 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
       if (!value) continue;
       try {
         const rect = form.getTextField(name).acroField.getWidgets()[0]?.getRectangle();
-        size = Math.min(size, fontSizeThatFits(rect?.width ?? 80, rect?.height ?? 12, value));
+        size = Math.min(size, fontSizeThatFits(rect?.width ?? 80, rect?.height ?? 12, value, font));
       } catch {
         // Skip a missing asset field when choosing the shared row size.
       }
@@ -115,7 +243,10 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
       const height = rect?.height ?? 12;
       const size =
         groupSize.get(name) ??
-        Math.min(fontSizeForField(width, height, value), fontSizeThatFits(width, height, value));
+        Math.min(
+          fontSizeForField(width, height, value),
+          fontSizeThatFits(width, height, value, font)
+        );
       try {
         field.enableMultiline();
       } catch {
