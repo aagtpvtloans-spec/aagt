@@ -1,15 +1,11 @@
+import { brisbaneAuTimestamp, toAuDate } from '@/utils/auDate';
 import { FORM_PAGES } from './pages';
 import type { LongFormDraft, SignatureValue } from './types';
 
 const MAX_PAYLOAD_CHARS = 60_000;
 const MAX_SIGNATURE_CHARS = 24_000;
 
-const brisbaneTimestamp = () =>
-  new Intl.DateTimeFormat('en-AU', {
-    timeZone: 'Australia/Brisbane',
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date());
+const brisbaneTimestamp = () => brisbaneAuTimestamp();
 
 const MONEY_DETAIL_LABELS = new Set(['Debtors', 'Personal Effects']);
 
@@ -63,7 +59,7 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
   const data: Record<string, string> = {
     email: draft.values.email || '',
     borrowingEntity: draft.values.borrowingEntity || '',
-    applicationDate: draft.values.applicationDate || '',
+    applicationDate: toAuDate(draft.values.applicationDate || ''),
     formType: 'Long Form Application',
     submittedAt: when,
   };
@@ -71,7 +67,7 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
   for (const page of FORM_PAGES) {
     const lines: string[] = [];
     if (page.id === 'page-1' && draft.values.applicationDate?.trim()) {
-      lines.push(`Date: ${draft.values.applicationDate.trim()}`);
+      lines.push(`Date: ${toAuDate(draft.values.applicationDate.trim())}`);
     }
     if (page.id === 'page-3') {
       const guarantorNames = [draft.values.director1Name, draft.values.director2Name]
@@ -80,7 +76,7 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
         .join(' & ');
       if (guarantorNames) lines.push(`I/We: ${guarantorNames}`);
       if (draft.values.applicationDate?.trim()) {
-        lines.push(`Date: ${draft.values.applicationDate.trim()}`);
+        lines.push(`Date: ${toAuDate(draft.values.applicationDate.trim())}`);
       }
     }
     for (const section of page.sections) {
@@ -88,7 +84,12 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
         for (const cell of section.cells) {
           const value = draft.values[cell.field.id]?.trim();
           if (!value) continue;
-          const display = cell.field.type === 'currency' ? withDollar(value) : value;
+          const display =
+            cell.field.type === 'currency'
+              ? withDollar(value)
+              : cell.field.type === 'date'
+                ? toAuDate(value)
+                : value;
           lines.push(`${cell.field.label}: ${display}`);
         }
       }
@@ -96,7 +97,7 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
         const name = draft.values[section.line.name.id]?.trim();
         const date = draft.values[section.line.date.id]?.trim();
         if (name) lines.push(`${section.line.name.label}: ${name}`);
-        if (date) lines.push(`${section.line.date.label}: ${date}`);
+        if (date) lines.push(`${section.line.date.label}: ${toAuDate(date)}`);
       }
       if (section.kind === 'assets') {
         for (const row of section.rows) {

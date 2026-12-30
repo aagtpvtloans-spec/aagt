@@ -576,7 +576,7 @@
     }
   }
 
-  /* iOS Safari date inputs keep an intrinsic width and can spill out of the cell. */
+  /* Keep Long Form date fields inside their cells on iPhone, iPad and desktop. */
   .long-form-date-input {
     display: block;
     box-sizing: border-box;

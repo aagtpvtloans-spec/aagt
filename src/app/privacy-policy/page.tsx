@@ -278,7 +278,7 @@ export default function PrivacyPolicyPage() {
             respond to your inquiry as soon as reasonably possible.
           </div>
 
-          <p className="font-semibold">Last updated: September 10, 2025.</p>
+          <p className="font-semibold">Last updated: 10/09/2025.</p>
         </div>
       </div>
     </section>
