@@ -77,6 +77,7 @@ const DATE_FIELD_IDS = [
 const withEntityName = (values: Record<string, string>) => ({
   ...values,
   signatoryFullName: values.borrowingEntity || '',
+  privacyName3: values.borrowingEntity || '',
 });
 
 const withAuDates = (values: Record<string, string>) => {
@@ -670,7 +671,11 @@ export default function LongFormApplication() {
       const nameField = (
         <FieldControl
           field={name}
-          value={draft.values[name.id] || ''}
+          value={
+            name.id === 'privacyName3'
+              ? draft.values.borrowingEntity || ''
+              : draft.values[name.id] || ''
+          }
           onChange={(value) => setValue(name.id, value)}
         />
       );

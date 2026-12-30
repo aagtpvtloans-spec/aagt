@@ -573,7 +573,10 @@ export const FORM_PAGES: FormPage[] = [
         kind: 'signLine',
         line: {
           nameFirst: true,
-          name: field('privacyName3', 'Borrower 3 / Guarantor 2 (Print Name)'),
+          name: field('privacyName3', 'Borrower 3 / Guarantor 2 (Print Name)', 'text', {
+            readOnly: true,
+            hint: 'Filled automatically from the borrowing entity full name on page 1.',
+          }),
           signature: { id: 'privacyBorrower3Signature', label: 'Signature' },
           date: field('privacyDate3', 'Date', 'date'),
         },

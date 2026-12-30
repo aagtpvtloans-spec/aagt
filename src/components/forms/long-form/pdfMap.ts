@@ -283,7 +283,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     p5_privacy_date2_day: p2.day,
     p5_privacy_date2_month: p2.month,
     p5_privacy_date2_year: p2.year,
-    p5_privacy_borrower3_name: v.privacyName3 || v.director2Name || '',
+    p5_privacy_borrower3_name: entityName,
     p5_privacy_borrower3_signature: signedLabel(s.privacyBorrower3Signature),
     p5_privacy_date3_day: p3.day,
     p5_privacy_date3_month: p3.month,

@@ -220,6 +220,24 @@ if (fields.p2_signatory_full_name_1 !== 'ENTITY-NAME') {
   console.error('corporate signing name missing', fields.p2_signatory_full_name_1);
   process.exit(1);
 }
+if (fields.p5_privacy_borrower3_name !== 'ENTITY-NAME') {
+  console.error(
+    'privacy last name line should be the borrowing entity',
+    fields.p5_privacy_borrower3_name
+  );
+  process.exit(1);
+}
+if (
+  fields.p5_privacy_borrower1_name !== 'PRIV-NAME1' ||
+  fields.p5_privacy_borrower2_name !== 'PRIV-NAME2'
+) {
+  console.error(
+    'other privacy name lines changed',
+    fields.p5_privacy_borrower1_name,
+    fields.p5_privacy_borrower2_name
+  );
+  process.exit(1);
+}
 
 for (const [name, value] of Object.entries(fields)) {
   if (!value) continue;
