@@ -125,9 +125,13 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
           const outstanding = draft.values[`${row.prefix}Outstanding`]?.trim() || '';
           const payment = draft.values[`${row.prefix}Payment`]?.trim() || '';
           if (!limit && !lender && !outstanding && !payment) continue;
-          lines.push(
-            `${row.label}: Value ${withDollar(limit) || '$0'}, Lender ${lender || 'not given'}, Outstanding ${withDollar(outstanding) || '$0'}, Monthly ${withDollar(payment) || '$0'}`
-          );
+          const liabilityParts = [
+            limit ? `Value ${withDollar(limit)}` : '',
+            lender ? `Lender ${lender}` : '',
+            outstanding ? `Outstanding ${withDollar(outstanding)}` : '',
+            payment ? `Monthly ${withDollar(payment)}` : '',
+          ].filter(Boolean);
+          lines.push(`${row.label}: ${liabilityParts.join(', ')}`);
         }
       }
     }
@@ -198,12 +202,12 @@ export function buildLongFormSummary(draft: LongFormDraft) {
 export function longFormSummaryText(summary: ReturnType<typeof buildLongFormSummary>) {
   return [
     `Entity: ${summary.borrowingEntity}`,
-    `ABN/ACN: ${summary.abnAcn || 'not given'}`,
-    `Loan amount: ${summary.amount || 'not given'}`,
-    `Purpose: ${summary.purpose || 'not given'}`,
-    `Directors: ${summary.directors || 'not given'}`,
-    `Phone: ${summary.mobile || 'not given'}`,
-    `Email: ${summary.email || 'not given'}`,
+    `ABN/ACN: ${summary.abnAcn}`,
+    `Loan amount: ${summary.amount}`,
+    `Purpose: ${summary.purpose}`,
+    `Directors: ${summary.directors}`,
+    `Phone: ${summary.mobile}`,
+    `Email: ${summary.email}`,
   ].join('\n');
 }
 

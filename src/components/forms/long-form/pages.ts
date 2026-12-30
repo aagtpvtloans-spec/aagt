@@ -79,7 +79,7 @@ export const FORM_PAGES: FormPage[] = [
             narrowOrder: 1,
           },
           {
-            field: field('registeredAddress', 'Reg’d Address', 'textarea', { required: true }),
+            field: field('registeredAddress', 'Reg’d Address', 'textarea'),
             narrowOrder: 2,
           },
           {
@@ -112,12 +112,12 @@ export const FORM_PAGES: FormPage[] = [
             narrowOrder: 13,
           },
           {
-            field: field('trusteeStatus', 'Trustee Status', 'yesno', { required: true }),
+            field: field('trusteeStatus', 'Trustee Status', 'yesno'),
             narrowOrder: 14,
           },
           { field: field('trustName', 'Name of Trust (if Applicable)'), narrowOrder: 15 },
           {
-            field: field('director1Name', 'Director 1 Name', 'text', { required: true }),
+            field: field('director1Name', 'Director 1 Name'),
             narrowOrder: 16,
           },
           {
@@ -138,10 +138,7 @@ export const FORM_PAGES: FormPage[] = [
             field: field(
               'securityProperty',
               'Proposed Security Property Details – Address & RPD',
-              'textarea',
-              {
-                required: true,
-              }
+              'textarea'
             ),
             span: 2,
             narrowOrder: 20,
@@ -164,19 +161,15 @@ export const FORM_PAGES: FormPage[] = [
         cells: [
           {
             field: field('loanTerm', 'Loan Term of Facility Requested (months)', 'number', {
-              required: true,
               hint: 'Max. Term = 6 Months',
             }),
           },
-          { field: field('loanAmount', 'Amount requested', 'currency', { required: true }) },
+          { field: field('loanAmount', 'Amount requested', 'currency') },
           {
             field: field(
               'loanPurpose',
               'Write here WHY the Borrower requires the Loan.',
-              'textarea',
-              {
-                required: true,
-              }
+              'textarea'
             ),
             span: 2,
           },
@@ -274,8 +267,7 @@ export const FORM_PAGES: FormPage[] = [
             field: field(
               'exitStrategy',
               'Write here how the Borrower plans to repay the Loan. (eg. Selling an Asset, Refinancing, Funds coming from 3rd party, etc.)',
-              'textarea',
-              { required: true }
+              'textarea'
             ),
             span: 2,
           },
@@ -312,8 +304,7 @@ export const FORM_PAGES: FormPage[] = [
             field: field(
               'signatoryFullName',
               'Print FULL Name of Signatory & Corporate Borrower (inclusive of Trust, if Applicable)',
-              'text',
-              { required: true }
+              'text'
             ),
             span: 2,
           },
@@ -333,7 +324,7 @@ export const FORM_PAGES: FormPage[] = [
         cells: [
           { field: field('director1Name', 'Guarantor/ Director 1') },
           { field: field('director2Name', 'Guarantor/ Director 2') },
-          { field: field('d1Address', 'Address', 'textarea', { required: true }) },
+          { field: field('d1Address', 'Address', 'textarea') },
           { field: field('d2Address', 'Address', 'textarea') },
           { field: field('d1ResidenceYears', 'Period of Residence (yrs)', 'number') },
           { field: field('d2ResidenceYears', 'Period of Residence (yrs)', 'number') },

@@ -144,7 +144,7 @@ export const SignaturePad = ({
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4">
+    <div id={id} className="rounded-xl border border-gray-200 bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium text-gray-800">
           {label}
