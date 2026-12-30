@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { FULL_APPLICATION_FORM_PATH } from '@/components/forms/FullApplicationFormLink';
 import { getAssetPath } from '@/utils/Helpers';
 import { SIGNATURE_PDF_FIELDS, toPdfFields, trusteeChecked } from './pdfMap';
@@ -135,6 +135,80 @@ const MONEY_FIELDS = new Set([
   'businessinvestment_0_1_1_1_4_0_4_1_7_1_7',
 ]);
 
+// Printed $ glyphs sit at the bottom-left of each money box on the template.
+const TEMPLATE_DOLLAR_COVERS = [
+  { page: 0, x: 206.17, y: 146.63, width: 4.68, height: 8.95 },
+  { page: 1, x: 221.28, y: 704.18, width: 4.2, height: 7.47 },
+  { page: 1, x: 221.28, y: 654.92, width: 4.2, height: 7.47 },
+  { page: 1, x: 221.28, y: 631.03, width: 4.2, height: 7.47 },
+  { page: 1, x: 376.67, y: 631.03, width: 4.2, height: 7.47 },
+  { page: 1, x: 221.28, y: 612.64, width: 4.2, height: 6.99 },
+  { page: 1, x: 221.28, y: 597.99, width: 4.2, height: 7.47 },
+  { page: 1, x: 221.28, y: 580.94, width: 4.2, height: 6.99 },
+  { page: 1, x: 221.28, y: 565.47, width: 4.2, height: 7.47 },
+  { page: 1, x: 221.28, y: 540.64, width: 4.2, height: 6.99 },
+  { page: 1, x: 221.28, y: 525.79, width: 4.2, height: 7.47 },
+  { page: 1, x: 171.84, y: 437.19, width: 4.2, height: 7.47 },
+  { page: 1, x: 375.6, y: 437.19, width: 4.2, height: 7.47 },
+  { page: 1, x: 464.28, y: 437.19, width: 4.2, height: 7.47 },
+  { page: 1, x: 171.84, y: 412.75, width: 4.2, height: 7.47 },
+  { page: 1, x: 375.6, y: 412.75, width: 4.2, height: 7.47 },
+  { page: 1, x: 464.28, y: 412.75, width: 4.2, height: 7.47 },
+  { page: 1, x: 171.84, y: 390.55, width: 4.2, height: 7.47 },
+  { page: 1, x: 375.6, y: 390.55, width: 4.2, height: 7.47 },
+  { page: 1, x: 464.28, y: 390.55, width: 4.2, height: 7.47 },
+  { page: 1, x: 171.84, y: 376.11, width: 4.2, height: 7.47 },
+  { page: 1, x: 375.6, y: 376.11, width: 4.2, height: 7.47 },
+  { page: 1, x: 464.28, y: 376.11, width: 4.2, height: 7.47 },
+  { page: 1, x: 171.84, y: 353.83, width: 4.2, height: 7.47 },
+  { page: 1, x: 375.6, y: 353.83, width: 4.2, height: 7.47 },
+  { page: 1, x: 464.28, y: 353.83, width: 4.2, height: 7.47 },
+  { page: 1, x: 171.84, y: 327.95, width: 4.2, height: 7.47 },
+  { page: 1, x: 375.6, y: 327.95, width: 4.2, height: 7.47 },
+  { page: 1, x: 464.28, y: 327.95, width: 4.2, height: 7.47 },
+  { page: 1, x: 171.84, y: 317.55, width: 4.2, height: 7.47 },
+  { page: 1, x: 375.59, y: 317.55, width: 4.2, height: 7.47 },
+  { page: 1, x: 464.28, y: 317.55, width: 4.2, height: 7.47 },
+  { page: 1, x: 171.84, y: 291.63, width: 4.2, height: 7.47 },
+  { page: 1, x: 375.59, y: 291.63, width: 4.2, height: 7.47 },
+  { page: 1, x: 464.28, y: 291.63, width: 4.2, height: 7.47 },
+  { page: 2, x: 206.16, y: 140.27, width: 4.68, height: 8.95 },
+  { page: 3, x: 221.28, y: 717.39, width: 4.2, height: 7.47 },
+  { page: 3, x: 221.28, y: 666.63, width: 4.2, height: 7.47 },
+  { page: 3, x: 221.28, y: 643.99, width: 4.2, height: 7.47 },
+  { page: 3, x: 376.68, y: 642.99, width: 4.2, height: 7.47 },
+  { page: 3, x: 221.28, y: 627.44, width: 4.2, height: 6.99 },
+  { page: 3, x: 221.28, y: 610.95, width: 4.2, height: 7.47 },
+  { page: 3, x: 221.28, y: 593.64, width: 4.2, height: 6.99 },
+  { page: 3, x: 221.28, y: 579.44, width: 4.2, height: 7.47 },
+  { page: 3, x: 221.28, y: 562.14, width: 4.2, height: 6.99 },
+  { page: 3, x: 221.28, y: 547.76, width: 4.2, height: 7.47 },
+  { page: 3, x: 171.84, y: 464.23, width: 4.2, height: 7.47 },
+  { page: 3, x: 375.6, y: 464.23, width: 4.2, height: 7.47 },
+  { page: 3, x: 464.28, y: 464.23, width: 4.2, height: 7.47 },
+  { page: 3, x: 171.84, y: 438.67, width: 4.2, height: 7.47 },
+  { page: 3, x: 375.6, y: 438.67, width: 4.2, height: 7.47 },
+  { page: 3, x: 464.28, y: 438.67, width: 4.2, height: 7.47 },
+  { page: 3, x: 171.84, y: 416.59, width: 4.2, height: 7.47 },
+  { page: 3, x: 375.6, y: 416.59, width: 4.2, height: 7.47 },
+  { page: 3, x: 464.28, y: 416.59, width: 4.2, height: 7.47 },
+  { page: 3, x: 171.84, y: 403.03, width: 4.2, height: 7.47 },
+  { page: 3, x: 375.6, y: 403.03, width: 4.2, height: 7.47 },
+  { page: 3, x: 464.28, y: 403.03, width: 4.2, height: 7.47 },
+  { page: 3, x: 171.84, y: 377.86, width: 4.2, height: 7.47 },
+  { page: 3, x: 375.6, y: 377.86, width: 4.2, height: 7.47 },
+  { page: 3, x: 464.28, y: 377.86, width: 4.2, height: 7.47 },
+  { page: 3, x: 171.84, y: 353.87, width: 4.2, height: 7.47 },
+  { page: 3, x: 375.6, y: 353.87, width: 4.2, height: 7.47 },
+  { page: 3, x: 464.27, y: 353.87, width: 4.2, height: 7.47 },
+  { page: 3, x: 171.84, y: 343.59, width: 4.2, height: 7.47 },
+  { page: 3, x: 375.6, y: 343.59, width: 4.2, height: 7.47 },
+  { page: 3, x: 464.29, y: 343.59, width: 4.2, height: 7.47 },
+  { page: 3, x: 171.84, y: 308.91, width: 4.2, height: 7.47 },
+  { page: 3, x: 375.6, y: 308.91, width: 4.2, height: 7.47 },
+  { page: 3, x: 464.29, y: 308.91, width: 4.2, height: 7.47 },
+] as const;
+
 const ASSET_FONT_GROUPS = [
   [
     'businessinvestment_0_1_1_1_3_1_0_0',
@@ -179,6 +253,20 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
       .filter(([signatureId]) => Boolean(draft.signatures[signatureId]?.pngDataUrl))
       .flatMap(([, fieldNames]) => fieldNames)
   );
+  const pages = pdf.getPages();
+  for (const cover of TEMPLATE_DOLLAR_COVERS) {
+    const page = pages[cover.page];
+    if (!page) continue;
+    page.drawRectangle({
+      // Inset from the left so the cover misses the cell border beside each $.
+      x: cover.x + 0.4,
+      y: cover.y - 0.25,
+      width: Math.max(3.6, cover.width - 0.05),
+      height: cover.height + 0.5,
+      color: rgb(1, 1, 1),
+      borderWidth: 0,
+    });
+  }
   const rowWidgets: {
     page: unknown;
     rect: { x: number; y: number; width: number; height: number };
@@ -197,10 +285,10 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
       const field = form.getTextField(name);
       for (const widget of field.acroField.getWidgets()) {
         const rect = widget.getRectangle();
-        const page = widget.P();
+        const pageRef = widget.P();
         let top = rect.y + rect.height;
         for (const other of rowWidgets) {
-          if (other.page !== page) continue;
+          if (other.page !== pageRef) continue;
           if (Math.abs(other.rect.y - rect.y) > 4) continue;
           top = Math.max(top, other.rect.y + other.rect.height);
         }
@@ -234,7 +322,8 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
     for (const name of group) groupSize.set(name, size);
   }
 
-  for (const [name, value] of Object.entries(fields)) {
+  for (const [name, mapped] of Object.entries(fields)) {
+    const value = mapped || (MONEY_FIELDS.has(name) ? '$' : '');
     if (!value || imageSignatureFields.has(name)) continue;
     try {
       const field = form.getTextField(name);

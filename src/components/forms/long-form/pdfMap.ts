@@ -7,10 +7,10 @@ const formatMoney = (value: string | undefined) => {
   const raw = (value || '').trim();
   if (!raw) return '';
   const cleaned = raw.replace(/[$,\s]/g, '');
-  if (!/^\d+(\.\d+)?$/.test(cleaned)) return raw;
+  if (!/^\d+(\.\d+)?$/.test(cleaned)) return raw.startsWith('$') ? raw : `$${raw}`;
   const [whole, fraction] = cleaned.split('.');
   const grouped = Number(whole).toLocaleString('en-AU');
-  return fraction ? `${grouped}.${fraction}` : grouped;
+  return fraction ? `$${grouped}.${fraction}` : `$${grouped}`;
 };
 
 const signedLabel = (signature: SignatureValue | undefined) => {
