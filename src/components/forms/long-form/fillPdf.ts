@@ -16,10 +16,62 @@ const dataUrlToBytes = (dataUrl: string) => {
 };
 
 const fontSizeForField = (width: number, height: number, value: string) => {
-  const byHeight = Math.max(5, Math.min(9, Math.floor(height - 3)));
-  const byWidth = Math.max(5, Math.floor((width - 2) / Math.max(value.length * 0.55, 1)));
+  const byHeight = Math.max(5, Math.min(8, Math.floor(height - 4)));
+  const byWidth = Math.max(5, Math.floor((width - 4) / Math.max(value.length * 0.52, 1)));
   return Math.min(byHeight, byWidth);
 };
+
+const wrappedLineCount = (width: number, size: number, value: string) => {
+  const charsPerLine = Math.max(1, Math.floor((width - 4) / Math.max(size * 0.52, 1)));
+  return value.split(/\s+/).reduce(
+    (lines, word) => {
+      const current = lines[lines.length - 1] || '';
+      const next = current ? `${current} ${word}` : word;
+      if (next.length <= charsPerLine) {
+        lines[lines.length - 1] = next;
+        return lines;
+      }
+      lines.push(word);
+      return lines;
+    },
+    ['']
+  ).length;
+};
+
+const fontSizeThatFits = (width: number, height: number, value: string) => {
+  for (let size = Math.min(8, Math.max(5, Math.floor(height - 4))); size >= 5; size -= 1) {
+    const lines = wrappedLineCount(width, size, value);
+    if (lines * (size + 1.5) <= height - 2) return size;
+  }
+  return 5;
+};
+
+const ASSET_FONT_GROUPS = [
+  [
+    'businessinvestment_0_1_1_1_3_1_0_0',
+    'businessinvestment_0_1_1_1_4_1_0_0',
+    'businessinvestment_0_1_1_1_4_0_0_0_0_0',
+    'businessinvestment_0_1_1_1_3_0_0_0',
+  ],
+  [
+    'businessinvestment_0_1_1_1_3_1_1_0',
+    'businessinvestment_0_1_1_1_4_1_1_0',
+    'businessinvestment_0_1_1_1_4_0_0_0_1_0',
+    'businessinvestment_0_1_1_1_3_0_1_0',
+  ],
+  [
+    'businessinvestment_0_1_1_1_3_1_0_1',
+    'businessinvestment_0_1_1_1_4_1_0_1',
+    'businessinvestment_0_1_1_1_4_0_0_0_0_1',
+    'businessinvestment_0_1_1_1_3_0_0_1',
+  ],
+  [
+    'businessinvestment_0_1_1_1_3_1_1_1',
+    'businessinvestment_0_1_1_1_4_1_1_1',
+    'businessinvestment_0_1_1_1_4_0_0_0_1_1',
+    'businessinvestment_0_1_1_1_3_0_1_1',
+  ],
+];
 
 export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Array> {
   const response = await fetch(getAssetPath(FULL_APPLICATION_FORM_PATH));
@@ -38,12 +90,38 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
       .filter(([signatureId]) => Boolean(draft.signatures[signatureId]?.pngDataUrl))
       .flatMap(([, fieldNames]) => fieldNames)
   );
+  const groupSize = new Map<string, number>();
+  for (const group of ASSET_FONT_GROUPS) {
+    let size = 8;
+    for (const name of group) {
+      const value = fields[name];
+      if (!value) continue;
+      try {
+        const rect = form.getTextField(name).acroField.getWidgets()[0]?.getRectangle();
+        size = Math.min(size, fontSizeThatFits(rect?.width ?? 80, rect?.height ?? 12, value));
+      } catch {
+        // Skip a missing asset field when choosing the shared row size.
+      }
+    }
+    for (const name of group) groupSize.set(name, size);
+  }
+
   for (const [name, value] of Object.entries(fields)) {
     if (!value || imageSignatureFields.has(name)) continue;
     try {
       const field = form.getTextField(name);
       const rect = field.acroField.getWidgets()[0]?.getRectangle();
-      const size = fontSizeForField(rect?.width ?? 80, rect?.height ?? 12, value);
+      const width = rect?.width ?? 80;
+      const height = rect?.height ?? 12;
+      const size =
+        groupSize.get(name) ??
+        Math.min(fontSizeForField(width, height, value), fontSizeThatFits(width, height, value));
+      try {
+        field.enableMultiline();
+      } catch {
+        // Some fields cannot be switched to multiline.
+      }
+      field.setFontSize(size);
       field.acroField.setDefaultAppearance(`0 g /${font.name} ${size} Tf`);
       field.setText(value);
     } catch {
