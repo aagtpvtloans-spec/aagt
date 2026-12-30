@@ -220,22 +220,31 @@ if (fields.p2_signatory_full_name_1 !== 'ENTITY-NAME') {
   console.error('corporate signing name missing', fields.p2_signatory_full_name_1);
   process.exit(1);
 }
-if (fields.p5_privacy_borrower3_name !== 'ENTITY-NAME') {
-  console.error(
-    'privacy last name line should be the borrowing entity',
-    fields.p5_privacy_borrower3_name
-  );
+if (
+  fields.p5_bpd_applicant_name !== 'ENTITY-NAME' ||
+  fields.p5_privacy_borrower1_name !== 'ENTITY-NAME' ||
+  fields.p5_bpd_signature_1 !== 'CORP-SIGN' ||
+  fields.p5_privacy_borrower1_signature !== 'CORP-SIGN'
+) {
+  console.error('page 5 first signing line is wrong');
   process.exit(1);
 }
 if (
-  fields.p5_privacy_borrower1_name !== 'PRIV-NAME1' ||
-  fields.p5_privacy_borrower2_name !== 'PRIV-NAME2'
+  fields.p5_bpd_guarantor1_name !== 'John Test' ||
+  fields.p5_privacy_borrower2_name !== 'John Test' ||
+  fields.p5_bpd_signature_2 !== 'DIR1-SIGN' ||
+  fields.p5_privacy_borrower2_signature !== 'DIR1-SIGN'
 ) {
-  console.error(
-    'other privacy name lines changed',
-    fields.p5_privacy_borrower1_name,
-    fields.p5_privacy_borrower2_name
-  );
+  console.error('page 5 second signing line is wrong');
+  process.exit(1);
+}
+if (
+  fields.p5_bpd_guarantor2_name !== 'Jane Test' ||
+  fields.p5_privacy_borrower3_name !== 'Jane Test' ||
+  fields.p5_bpd_signature_3 !== 'DIR2-SIGN' ||
+  fields.p5_privacy_borrower3_signature !== 'DIR2-SIGN'
+) {
+  console.error('page 5 third signing line is wrong');
   process.exit(1);
 }
 

@@ -77,7 +77,12 @@ const DATE_FIELD_IDS = [
 const withEntityName = (values: Record<string, string>) => ({
   ...values,
   signatoryFullName: values.borrowingEntity || '',
-  privacyName3: values.borrowingEntity || '',
+  bpdApplicantName: values.borrowingEntity || '',
+  privacyName1: values.borrowingEntity || '',
+  bpdGuarantor1Name: values.director1Name || '',
+  privacyName2: values.director1Name || '',
+  bpdGuarantor2Name: values.director2Name || '',
+  privacyName3: values.director2Name || '',
 });
 
 const withAuDates = (values: Record<string, string>) => {
@@ -409,20 +414,6 @@ export default function LongFormApplication() {
         message: 'Director / guarantor 1 must sign.',
       };
     }
-    if (!hasSignature(draft.signatures.bpdApplicantSignature)) {
-      return {
-        step: 4,
-        targetId: 'bpdApplicantSignature',
-        message: 'Sign the business purpose declaration.',
-      };
-    }
-    if (!hasSignature(draft.signatures.privacyBorrower1Signature)) {
-      return {
-        step: 4,
-        targetId: 'privacyBorrower1Signature',
-        message: 'Sign the privacy consent.',
-      };
-    }
     if (draft.values.agreeToTerms !== 'yes') {
       return {
         step: 4,
@@ -667,15 +658,12 @@ export default function LongFormApplication() {
     }
 
     if (section.kind === 'signLine') {
-      const { signature, name, date, nameFirst } = section.line;
+      const { signature, name, date, nameFirst, signatureFrom, nameFrom } = section.line;
+      const shownSignature = signatureValue(draft, signatureFrom || signature.id);
       const nameField = (
         <FieldControl
           field={name}
-          value={
-            name.id === 'privacyName3'
-              ? draft.values.borrowingEntity || ''
-              : draft.values[name.id] || ''
-          }
+          value={nameFrom ? draft.values[nameFrom] || '' : draft.values[name.id] || ''}
           onChange={(value) => setValue(name.id, value)}
         />
       );
@@ -689,14 +677,39 @@ export default function LongFormApplication() {
       return (
         <section key={`${page.id}-signline-${signature.id}`} className="border border-gray-800 p-3">
           {nameFirst && <div className="mb-3">{nameField}</div>}
-          <SignaturePad
-            id={signature.id}
-            label={signature.label}
-            compact={signature.compact}
-            required={signature.required}
-            value={signatureValue(draft, signature.id)}
-            onChange={(value) => setSignature(signature.id, value)}
-          />
+          {signatureFrom ? (
+            <div
+              id={signature.id}
+              className="scroll-mt-28 rounded-xl border border-gray-200 bg-white p-4"
+            >
+              <p className="mb-3 text-sm font-medium text-gray-800">{signature.label}</p>
+              {shownSignature.pngDataUrl ? (
+                <Image
+                  src={shownSignature.pngDataUrl}
+                  alt={signature.label}
+                  width={480}
+                  height={96}
+                  unoptimized
+                  className="h-24 w-full rounded-lg border border-dashed border-gray-300 bg-white object-contain"
+                />
+              ) : (
+                <p className="text-sm text-gray-600">
+                  {nameFrom === 'director2Name' && !draft.values.director2Name?.trim()
+                    ? 'Left blank because there is no Director 2.'
+                    : 'This signature is copied from the earlier signing section.'}
+                </p>
+              )}
+            </div>
+          ) : (
+            <SignaturePad
+              id={signature.id}
+              label={signature.label}
+              compact={signature.compact}
+              required={signature.required}
+              value={signatureValue(draft, signature.id)}
+              onChange={(value) => setSignature(signature.id, value)}
+            />
+          )}
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
             {!nameFirst && nameField}
             {dateField}
