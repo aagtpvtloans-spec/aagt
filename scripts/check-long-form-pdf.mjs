@@ -62,7 +62,7 @@ const draft = {
     coyOtherValue2: 'COY-OTHER2-VAL',
     coyOtherNames2: 'COY-OTHER2-NAME',
     exitStrategy: 'COY-EXIT',
-    signatoryFullName: 'SIGNATORY-NAME',
+    signatoryFullName: 'ENTITY-NAME',
     d1Address: 'D1-ADDRESS',
     d2Address: 'D2-ADDRESS',
     d1ResidenceYears: 'D1-RES',
@@ -193,6 +193,33 @@ const source = await PDFDocument.load(await Bun.file(pdfPath).arrayBuffer(), {
 const form = source.getForm();
 const font = await source.embedFont(StandardFonts.Helvetica);
 const fields = toPdfFields(draft);
+for (const name of [
+  'p2_initial_1a',
+  'p2_initial_1b',
+  'p2_initial_2a',
+  'p2_initial_2b',
+  'p2_initial_3a',
+  'p2_initial_3b',
+  'p2_initial_4a',
+  'p2_initial_4b',
+  'p4_initial_1a',
+  'p4_initial_1b',
+  'p4_initial_2a',
+  'p4_initial_2b',
+  'p4_initial_3a',
+  'p4_initial_3b',
+  'p4_initial_4a',
+  'p4_initial_4b',
+]) {
+  if (fields[name]) {
+    console.error('initials box should stay blank', name, fields[name]);
+    process.exit(1);
+  }
+}
+if (fields.p2_signatory_full_name_1 !== 'ENTITY-NAME') {
+  console.error('corporate signing name missing', fields.p2_signatory_full_name_1);
+  process.exit(1);
+}
 
 for (const [name, value] of Object.entries(fields)) {
   if (!value) continue;

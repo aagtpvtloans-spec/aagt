@@ -10,34 +10,6 @@ const signedLabel = (signature: SignatureValue | undefined) => {
   return '';
 };
 
-const initialsLabel = (signature: SignatureValue | undefined) => {
-  if (!signature) return '';
-  const typed = signature.typedName.trim();
-  if (typed) {
-    const parts = typed.split(/\s+/).filter(Boolean);
-    if (parts.length >= 2) {
-      return `${parts[0]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase();
-    }
-    return typed.slice(0, 2).toUpperCase();
-  }
-  return signature.pngDataUrl ? 'IN' : '';
-};
-
-export const INITIAL_PDF_FIELDS: Record<string, string[]> = {
-  corpInitials: ['p2_initial_1a', 'p2_initial_2a', 'p2_initial_3a', 'p2_initial_4a'],
-  director1Initials: [
-    'p2_initial_1b',
-    'p2_initial_2b',
-    'p2_initial_3b',
-    'p2_initial_4b',
-    'p4_initial_1a',
-    'p4_initial_2a',
-    'p4_initial_3a',
-    'p4_initial_4a',
-  ],
-  director2Initials: ['p4_initial_1b', 'p4_initial_2b', 'p4_initial_3b', 'p4_initial_4b'],
-};
-
 export const SIGNATURE_PDF_FIELDS: Record<string, string[]> = {
   corpSignature: ['p2_corp_borrower_signature'],
   director1Signature: ['p4_director1_signature'],
@@ -61,9 +33,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
   const p1 = splitDate(v.privacyDate1 || v.applicationDate || '');
   const p2 = splitDate(v.privacyDate2 || v.applicationDate || '');
   const p3 = splitDate(v.privacyDate3 || v.applicationDate || '');
-  const corpInitials = initialsLabel(s.corpInitials);
-  const d1Initials = initialsLabel(s.director1Initials);
-  const d2Initials = initialsLabel(s.director2Initials);
+  const entityName = v.borrowingEntity || '';
 
   return {
     p1_borrower_i_we: v.borrowingEntity || '',
@@ -155,17 +125,17 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     businessinvestment_0_1_1_1_4_0_4_1_7_0: v.coyLiabOdPayment || '',
     businessinvestment_0_1_1_1_4_0_4_0_0_0_0: v.exitStrategy || '',
 
-    p2_initial_1a: corpInitials,
-    p2_initial_1b: d1Initials,
-    p2_initial_2a: corpInitials,
-    p2_initial_2b: d1Initials,
-    p2_initial_3a: corpInitials,
-    p2_initial_3b: d1Initials,
-    p2_initial_4a: corpInitials,
-    p2_initial_4b: d1Initials,
+    p2_initial_1a: '',
+    p2_initial_1b: '',
+    p2_initial_2a: '',
+    p2_initial_2b: '',
+    p2_initial_3a: '',
+    p2_initial_3b: '',
+    p2_initial_4a: '',
+    p2_initial_4b: '',
     p2_corp_borrower_signature: signedLabel(s.corpSignature),
-    p2_signatory_full_name_1: v.signatoryFullName || '',
-    businessinvestment_0_1_1_1_4_0_4_0_2_1_1: v.borrowingEntity || '',
+    p2_signatory_full_name_1: entityName,
+    businessinvestment_0_1_1_1_4_0_4_0_2_1_1: entityName,
 
     p3_guarantors_i_we: [v.director1Name, v.director2Name]
       .map((name) => name?.trim())
@@ -275,21 +245,21 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     businessinvestment_0_1_1_1_4_0_4_1_7_1_7: v.dirLiabOtherPayment || '',
     businessinvestment_0_1_1_1_4_0_4_0_0_0_1: v.guarantorExitStrategy || v.exitStrategy || '',
 
-    p4_initial_1a: d1Initials,
-    p4_initial_1b: d2Initials,
-    p4_initial_2a: d1Initials,
-    p4_initial_2b: d2Initials,
-    p4_initial_3a: d1Initials,
-    p4_initial_3b: d2Initials,
-    p4_initial_4a: d1Initials,
-    p4_initial_4b: d2Initials,
+    p4_initial_1a: '',
+    p4_initial_1b: '',
+    p4_initial_2a: '',
+    p4_initial_2b: '',
+    p4_initial_3a: '',
+    p4_initial_3b: '',
+    p4_initial_4a: '',
+    p4_initial_4b: '',
     p4_director1_signature: signedLabel(s.director1Signature),
     p4_director1_print_name: v.director1Name || '',
     p4_director2_signature: signedLabel(s.director2Signature),
     p4_director2_print_name: v.director2Name || '',
 
     p5_bpd_signature_1: signedLabel(s.bpdApplicantSignature),
-    p5_bpd_applicant_name: v.bpdApplicantName || v.signatoryFullName || '',
+    p5_bpd_applicant_name: v.bpdApplicantName || '',
     p5_bpd_date1_day: bpd1.day,
     p5_bpd_date1_month: bpd1.month,
     p5_bpd_date1_year: bpd1.year,
@@ -303,7 +273,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     p5_bpd_date3_day: bpd3.day,
     p5_bpd_date3_month: bpd3.month,
     p5_bpd_date3_year: bpd3.year,
-    p5_privacy_borrower1_name: v.privacyName1 || v.signatoryFullName || '',
+    p5_privacy_borrower1_name: v.privacyName1 || '',
     p5_privacy_borrower1_signature: signedLabel(s.privacyBorrower1Signature),
     p5_privacy_date1_day: p1.day,
     p5_privacy_date1_month: p1.month,

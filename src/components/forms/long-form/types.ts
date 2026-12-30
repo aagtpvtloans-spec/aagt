@@ -15,6 +15,7 @@ export type FieldDef = {
   type: FieldType;
   required?: boolean;
   preserveCase?: boolean;
+  readOnly?: boolean;
   placeholder?: string;
   hint?: string;
   autoComplete?: string;
@@ -51,9 +52,6 @@ export const SIGNATURE_IDS = [
   'privacyBorrower1Signature',
   'privacyBorrower2Signature',
   'privacyBorrower3Signature',
-  'corpInitials',
-  'director1Initials',
-  'director2Initials',
 ] as const;
 
 export type SignatureId = (typeof SIGNATURE_IDS)[number];

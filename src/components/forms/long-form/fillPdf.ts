@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { FULL_APPLICATION_FORM_PATH } from '@/components/forms/FullApplicationFormLink';
 import { getAssetPath } from '@/utils/Helpers';
-import { INITIAL_PDF_FIELDS, SIGNATURE_PDF_FIELDS, toPdfFields, trusteeChecked } from './pdfMap';
+import { SIGNATURE_PDF_FIELDS, toPdfFields, trusteeChecked } from './pdfMap';
 import type { LongFormDraft } from './types';
 
 const dataUrlToBytes = (dataUrl: string) => {
@@ -38,15 +38,8 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
       .filter(([signatureId]) => Boolean(draft.signatures[signatureId]?.pngDataUrl))
       .flatMap(([, fieldNames]) => fieldNames)
   );
-  const drawnInitialFields = new Set(
-    Object.entries(INITIAL_PDF_FIELDS)
-      .filter(([signatureId]) => draft.signatures[signatureId]?.mode === 'draw')
-      .filter(([signatureId]) => Boolean(draft.signatures[signatureId]?.pngDataUrl))
-      .flatMap(([, fieldNames]) => fieldNames)
-  );
-
   for (const [name, value] of Object.entries(fields)) {
-    if (!value || imageSignatureFields.has(name) || drawnInitialFields.has(name)) continue;
+    if (!value || imageSignatureFields.has(name)) continue;
     try {
       const field = form.getTextField(name);
       const rect = field.acroField.getWidgets()[0]?.getRectangle();
@@ -103,10 +96,6 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
   };
 
   for (const [signatureId, fieldNames] of Object.entries(SIGNATURE_PDF_FIELDS)) {
-    await drawSignatureImage(signatureId, fieldNames);
-  }
-  for (const [signatureId, fieldNames] of Object.entries(INITIAL_PDF_FIELDS)) {
-    if (draft.signatures[signatureId]?.mode !== 'draw') continue;
     await drawSignatureImage(signatureId, fieldNames);
   }
 

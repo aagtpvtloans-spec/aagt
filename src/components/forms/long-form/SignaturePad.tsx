@@ -144,7 +144,7 @@ export const SignaturePad = ({
   };
 
   return (
-    <div id={id} className="rounded-xl border border-gray-200 bg-white p-4">
+    <div id={id} className="scroll-mt-28 rounded-xl border border-gray-200 bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium text-gray-800">
           {label}
@@ -194,7 +194,6 @@ export const SignaturePad = ({
       )}
       <canvas
         ref={canvasRef}
-        id={id}
         aria-label={label}
         className="w-full touch-none rounded-lg border border-dashed border-gray-300 bg-white"
         style={{ height }}

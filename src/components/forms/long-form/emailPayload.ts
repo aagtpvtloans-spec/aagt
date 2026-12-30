@@ -139,9 +139,6 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
   }
 
   const signatureLabels: Record<string, string> = {
-    corpInitials: 'Corporate signatory initials',
-    director1Initials: 'Director / guarantor 1 initials',
-    director2Initials: 'Director / guarantor 2 initials',
     corpSignature: 'Corporate borrower signature',
     director1Signature: 'Director / guarantor 1 signature',
     director2Signature: 'Director / guarantor 2 signature',
@@ -155,8 +152,9 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
   const signatureLines: string[] = [];
   const signatureImages: Record<string, string> = {};
   for (const [id, signature] of Object.entries(draft.signatures)) {
+    if (!signatureLabels[id]) continue;
     const summary = signatureSummary(signature, when);
-    if (summary) signatureLines.push(`${signatureLabels[id] || id}: ${summary}`);
+    if (summary) signatureLines.push(`${signatureLabels[id]}: ${summary}`);
     if (signature.mode === 'draw' && signature.pngDataUrl) {
       const small = await downscalePng(signature.pngDataUrl);
       if (small) signatureImages[`${id}_png`] = small;

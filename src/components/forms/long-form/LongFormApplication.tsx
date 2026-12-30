@@ -3,7 +3,8 @@
 import { AlertCircle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { AppConfig } from '@/utils/AppConfig';
 import {
   AU_DATE_PLACEHOLDER,
@@ -27,7 +28,7 @@ import type { FieldDef, LongFormDraft, SignatureValue } from './types';
 import { emptySignature, STORAGE_KEY } from './types';
 
 const inputClass =
-  'box-border w-full min-w-0 max-w-full min-h-11 border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500';
+  'box-border w-full min-w-0 max-w-full min-h-11 scroll-mt-28 border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500';
 const dateInputClass = `${inputClass} long-form-date-input block appearance-none`;
 const oliveButtonClass =
   'inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[#556B2F] px-6 py-3 text-base font-medium text-white shadow-md hover:bg-[#455826] focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto';
@@ -73,8 +74,16 @@ const DATE_FIELD_IDS = [
   'privacyDate3',
 ] as const;
 
+const withEntityName = (values: Record<string, string>) => ({
+  ...values,
+  signatoryFullName: values.borrowingEntity || '',
+});
+
 const withAuDates = (values: Record<string, string>) => {
-  const next: Record<string, string> = { ...values, applicationDate: todayAuDate() };
+  const next: Record<string, string> = {
+    ...withEntityName(values),
+    applicationDate: todayAuDate(),
+  };
   for (const id of DATE_FIELD_IDS) {
     if (id === 'applicationDate' || !next[id]) continue;
     next[id] = toAuDate(next[id]);
@@ -143,8 +152,9 @@ function FieldControl({
           id={field.id}
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          readOnly={field.readOnly}
           rows={3}
-          className={inputClass}
+          className={`${inputClass} ${field.readOnly ? 'bg-gray-50 text-gray-800' : ''}`}
         />
       ) : field.type === 'date' ? (
         <input
@@ -164,8 +174,11 @@ function FieldControl({
           type={field.type === 'currency' || field.type === 'number' ? 'text' : field.type}
           inputMode={field.type === 'currency' || field.type === 'number' ? 'decimal' : undefined}
           value={value}
+          readOnly={field.readOnly}
           onChange={(event) => onChange(event.target.value)}
-          className={`${inputClass} ${field.type === 'currency' ? 'text-right' : ''}`}
+          className={`${inputClass} ${field.type === 'currency' ? 'text-right' : ''} ${
+            field.readOnly ? 'bg-gray-50 text-gray-800' : ''
+          }`}
         />
       )}
       {field.hint && <span className="mt-1 block text-xs text-gray-500">{field.hint}</span>}
@@ -208,6 +221,9 @@ export default function LongFormApplication() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
+  const pageTopRef = useRef<HTMLDivElement>(null);
+  const pendingScroll = useRef<{ mode: 'top' } | { mode: 'field'; id: string } | null>(null);
+  const [scrollTick, setScrollTick] = useState(0);
 
   useEffect(() => {
     try {
@@ -238,7 +254,38 @@ export default function LongFormApplication() {
   const progress = Math.round(((draft.step + 1) / FORM_PAGES.length) * 100);
 
   const setValue = (id: string, value: string) =>
-    setDraft((current) => ({ ...current, values: { ...current.values, [id]: value } }));
+    setDraft((current) => ({
+      ...current,
+      values: withEntityName({ ...current.values, [id]: value }),
+    }));
+
+  useLayoutEffect(() => {
+    if (scrollTick === 0) return;
+    const pending = pendingScroll.current;
+    if (!pending) return;
+
+    const applyScroll = () => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      if (pending.mode === 'top') {
+        pageTopRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
+        return;
+      }
+      const target = document.getElementById(pending.id);
+      target?.scrollIntoView({ block: 'center', behavior: 'auto' });
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    };
+
+    applyScroll();
+    const frame = window.requestAnimationFrame(applyScroll);
+    const timer = window.setTimeout(() => {
+      applyScroll();
+      if (pendingScroll.current === pending) pendingScroll.current = null;
+    }, 80);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [scrollTick]);
 
   const setSignature = (id: string, value: SignatureValue) =>
     setDraft((current) => ({
@@ -259,19 +306,25 @@ export default function LongFormApplication() {
     });
 
   const goTo = (next: number) => {
-    setError('');
-    setDraft((current) => ({ ...current, step: next }));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // iPhone Safari can lock scrolling if the page shrinks while the view is
+    // still near the bottom. Move to the current page top before swapping pages.
+    pageTopRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
+    pendingScroll.current = { mode: 'top' };
+    flushSync(() => {
+      setError('');
+      setDraft((current) => ({ ...current, step: next }));
+      setScrollTick((tick) => tick + 1);
+    });
   };
 
   const jumpTo = (step: number, targetId: string, message: string) => {
-    setError(message);
-    setDraft((current) => ({ ...current, step }));
-    window.setTimeout(() => {
-      const target = document.getElementById(targetId);
-      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (target instanceof HTMLElement) target.focus();
-    }, 50);
+    pageTopRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
+    pendingScroll.current = { mode: 'field', id: targetId };
+    flushSync(() => {
+      setError(message);
+      setDraft((current) => ({ ...current, step }));
+      setScrollTick((tick) => tick + 1);
+    });
   };
 
   const handleNext = () => {
@@ -341,25 +394,11 @@ export default function LongFormApplication() {
         };
       }
     }
-    if (!hasSignature(draft.signatures.corpInitials)) {
-      return {
-        step: 1,
-        targetId: 'corpInitials',
-        message: 'Initial the company declaration.',
-      };
-    }
     if (!hasSignature(draft.signatures.corpSignature)) {
       return {
         step: 1,
         targetId: 'corpSignature',
         message: 'Sign for the corporate borrower.',
-      };
-    }
-    if (!hasSignature(draft.signatures.director1Initials)) {
-      return {
-        step: 3,
-        targetId: 'director1Initials',
-        message: 'Initial the director / guarantor declaration.',
       };
     }
     if (!hasSignature(draft.signatures.director1Signature)) {
@@ -477,7 +516,11 @@ export default function LongFormApplication() {
               >
                 <FieldControl
                   field={cell.field}
-                  value={draft.values[cell.field.id] || ''}
+                  value={
+                    cell.field.id === 'signatoryFullName'
+                      ? draft.values.borrowingEntity || ''
+                      : draft.values[cell.field.id] || ''
+                  }
                   onChange={(value) => setValue(cell.field.id, value)}
                 />
               </div>
@@ -692,7 +735,7 @@ export default function LongFormApplication() {
         </p>
       </div>
 
-      <div className="mb-5">
+      <div ref={pageTopRef} className="mb-5 scroll-mt-28">
         <div className="mb-2 flex flex-col gap-2 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
           <p>
             Page {draft.step + 1} of 5: {page.name}
@@ -758,7 +801,7 @@ export default function LongFormApplication() {
               type="checkbox"
               checked={draft.values.agreeToTerms === 'yes'}
               onChange={(event) => setValue('agreeToTerms', event.target.checked ? 'yes' : '')}
-              className="mt-1 h-6 w-6 flex-shrink-0"
+              className="mt-1 h-6 w-6 flex-shrink-0 scroll-mt-28"
             />
             <span>
               I agree to the{' '}
