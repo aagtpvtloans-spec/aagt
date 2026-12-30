@@ -3,7 +3,7 @@
 import { AlertCircle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppConfig } from '@/utils/AppConfig';
 import {
   AU_DATE_PLACEHOLDER,
@@ -246,15 +246,16 @@ export default function LongFormApplication() {
       signatures: { ...current.signatures, [id]: value },
     }));
 
-  const missingRequired = useMemo(() => {
-    if (!page) return [];
-    return pageFields(page).filter((field) => field.required && !draft.values[field.id]?.trim());
-  }, [draft.values, page]);
-
   const invalidDates = (current: FormPage) =>
     pageFields(current).filter((field) => {
       const value = draft.values[field.id]?.trim() || '';
       return field.type === 'date' && value !== '' && !isCompleteAuDate(value);
+    });
+
+  const invalidEmails = (current: FormPage) =>
+    pageFields(current).filter((field) => {
+      const value = draft.values[field.id]?.trim() || '';
+      return field.type === 'email' && value !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
     });
 
   const goTo = (next: number) => {
@@ -263,39 +264,34 @@ export default function LongFormApplication() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const pageSignatureProblem = (current: FormPage) => {
-    if (current.id === 'page-2') {
-      if (!hasSignature(draft.signatures.corpInitials)) return 'Initial the company declaration.';
-      if (!hasSignature(draft.signatures.corpSignature)) return 'Sign for the corporate borrower.';
-      if (!draft.values.signatoryFullName?.trim()) {
-        return 'Print the full name of the signatory and corporate borrower.';
-      }
-    }
-    if (current.id === 'page-4') {
-      if (!hasSignature(draft.signatures.director1Initials)) {
-        return 'Initial the director / guarantor declaration.';
-      }
-      if (!hasSignature(draft.signatures.director1Signature)) {
-        return 'Director / guarantor 1 must sign.';
-      }
-    }
-    return '';
+  const jumpTo = (step: number, targetId: string, message: string) => {
+    setError(message);
+    setDraft((current) => ({ ...current, step }));
+    window.setTimeout(() => {
+      const target = document.getElementById(targetId);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (target instanceof HTMLElement) target.focus();
+    }, 50);
   };
 
   const handleNext = () => {
     if (!page) return;
-    if (missingRequired.length > 0) {
-      setError(`Please complete: ${missingRequired.map((field) => field.label).join(', ')}.`);
-      return;
-    }
     const badDates = invalidDates(page);
     if (badDates.length > 0) {
-      setError(`Enter ${badDates.map((field) => field.label).join(', ')} as DD/MM/YYYY.`);
+      jumpTo(
+        draft.step,
+        badDates[0]?.id || '',
+        `Enter ${badDates.map((field) => field.label).join(', ')} as DD/MM/YYYY.`
+      );
       return;
     }
-    const signatureProblem = pageSignatureProblem(page);
-    if (signatureProblem) {
-      setError(signatureProblem);
+    const badEmails = invalidEmails(page);
+    if (badEmails.length > 0) {
+      jumpTo(
+        draft.step,
+        badEmails[0]?.id || '',
+        `Enter a valid email address for ${badEmails.map((field) => field.label).join(', ')}.`
+      );
       return;
     }
     goTo(Math.min(draft.step + 1, FORM_PAGES.length - 1));
@@ -310,28 +306,97 @@ export default function LongFormApplication() {
     setError('');
   };
 
-  const validateDeclarations = () => {
-    if (
-      !hasSignature(draft.signatures.bpdApplicantSignature) ||
-      !hasSignature(draft.signatures.privacyBorrower1Signature)
-    ) {
-      return 'Sign the business purpose declaration and privacy consent.';
+  const submitProblem = () => {
+    if (!draft.values.borrowingEntity?.trim()) {
+      return {
+        step: 0,
+        targetId: 'borrowingEntity',
+        message: 'Enter the borrowing entity full name.',
+      };
+    }
+    if (!draft.values.mobilePhone?.trim()) {
+      return { step: 0, targetId: 'mobilePhone', message: 'Enter the mobile phone number.' };
+    }
+    if (!draft.values.email?.trim()) {
+      return { step: 0, targetId: 'email', message: 'Enter the email address.' };
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.values.email.trim())) {
+      return { step: 0, targetId: 'email', message: 'Enter a valid email address.' };
+    }
+    for (const [index, formPage] of FORM_PAGES.entries()) {
+      const badDate = invalidDates(formPage)[0];
+      if (badDate) {
+        return {
+          step: index,
+          targetId: badDate.id,
+          message: `Enter ${badDate.label} as DD/MM/YYYY.`,
+        };
+      }
+      const badEmail = invalidEmails(formPage)[0];
+      if (badEmail) {
+        return {
+          step: index,
+          targetId: badEmail.id,
+          message: `Enter a valid email address for ${badEmail.label}.`,
+        };
+      }
+    }
+    if (!hasSignature(draft.signatures.corpInitials)) {
+      return {
+        step: 1,
+        targetId: 'corpInitials',
+        message: 'Initial the company declaration.',
+      };
+    }
+    if (!hasSignature(draft.signatures.corpSignature)) {
+      return {
+        step: 1,
+        targetId: 'corpSignature',
+        message: 'Sign for the corporate borrower.',
+      };
+    }
+    if (!hasSignature(draft.signatures.director1Initials)) {
+      return {
+        step: 3,
+        targetId: 'director1Initials',
+        message: 'Initial the director / guarantor declaration.',
+      };
+    }
+    if (!hasSignature(draft.signatures.director1Signature)) {
+      return {
+        step: 3,
+        targetId: 'director1Signature',
+        message: 'Director / guarantor 1 must sign.',
+      };
+    }
+    if (!hasSignature(draft.signatures.bpdApplicantSignature)) {
+      return {
+        step: 4,
+        targetId: 'bpdApplicantSignature',
+        message: 'Sign the business purpose declaration.',
+      };
+    }
+    if (!hasSignature(draft.signatures.privacyBorrower1Signature)) {
+      return {
+        step: 4,
+        targetId: 'privacyBorrower1Signature',
+        message: 'Sign the privacy consent.',
+      };
     }
     if (draft.values.agreeToTerms !== 'yes') {
-      return 'Please agree to the Terms and Conditions and Privacy Policy.';
+      return {
+        step: 4,
+        targetId: 'agreeToTerms',
+        message: 'Please agree to the Terms and Conditions and Privacy Policy.',
+      };
     }
-    return '';
+    return null;
   };
 
   const handleSubmit = async () => {
-    const problem = validateDeclarations();
+    const problem = submitProblem();
     if (problem) {
-      setError(problem);
-      return;
-    }
-    const badDates = FORM_PAGES.flatMap((formPage) => invalidDates(formPage));
-    if (badDates.length > 0) {
-      setError(`Enter ${badDates.map((field) => field.label).join(', ')} as DD/MM/YYYY.`);
+      jumpTo(problem.step, problem.targetId, problem.message);
       return;
     }
     setIsSubmitting(true);
@@ -689,6 +754,7 @@ export default function LongFormApplication() {
         {page.id === 'page-5' && (
           <label className="flex min-h-12 items-start gap-3 text-sm text-gray-700">
             <input
+              id="agreeToTerms"
               type="checkbox"
               checked={draft.values.agreeToTerms === 'yes'}
               onChange={(event) => setValue('agreeToTerms', event.target.checked ? 'yes' : '')}
@@ -719,11 +785,11 @@ export default function LongFormApplication() {
             </button>
           )}
           {draft.step < FORM_PAGES.length - 1 ? (
-            <button type="button" onClick={handleNext} className={oliveButtonClass}>
+            <button key="continue" type="button" onClick={handleNext} className={oliveButtonClass}>
               Continue
             </button>
           ) : (
-            <button type="submit" disabled={isSubmitting} className={oliveButtonClass}>
+            <button key="submit" type="submit" disabled={isSubmitting} className={oliveButtonClass}>
               {isSubmitting ? 'Submitting your application...' : 'Submit Long Form Application'}
             </button>
           )}
