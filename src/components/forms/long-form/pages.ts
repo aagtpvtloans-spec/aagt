@@ -33,6 +33,10 @@ export type SignLine = {
   name: FieldDef;
   date: FieldDef;
   nameFirst?: boolean;
+  /** Reuse a signature already collected earlier in the form. */
+  signatureFrom?: string;
+  /** Auto-fill the print name from an earlier field. */
+  nameFrom?: 'borrowingEntity' | 'director1Name' | 'director2Name';
 };
 
 export type PageSection =
@@ -40,7 +44,6 @@ export type PageSection =
   | { kind: 'assets'; heading: string; rows: AssetRow[] }
   | { kind: 'liabilities'; heading: string; rows: LiabilityRow[] }
   | { kind: 'text'; heading: string; body: string }
-  | { kind: 'initials'; heading: string; slots: SignatureSlot[] }
   | { kind: 'signatures'; heading?: string; slots: SignatureSlot[] }
   | { kind: 'signLine'; line: SignLine };
 
@@ -275,21 +278,8 @@ export const FORM_PAGES: FormPage[] = [
       },
       {
         kind: 'text',
-        heading: 'I/We hereby certify, as evidenced by our signatures & initials below, that:',
+        heading: 'I/We hereby certify, as evidenced by our signatures below, that:',
         body: '1. The information herein is true & correct and is NOT fraudulent, misleading or deceptive in any way. 2. I/We further acknowledge that the lender will be relying on the information in this application in assessing my/our application. 3. I/We have read & understood the attached Privacy Agreement. 4. Unless specifically stated otherwise, this loan application is for business or investment purposes.',
-      },
-      {
-        kind: 'initials',
-        heading: 'Please initial each box to prove your understanding and acceptance',
-        slots: [
-          {
-            id: 'corpInitials',
-            label: 'Corporate signatory initials',
-            required: true,
-            compact: true,
-          },
-          { id: 'director1Initials', label: 'Director / guarantor 1 initials', compact: true },
-        ],
       },
       {
         kind: 'signatures',
@@ -301,11 +291,17 @@ export const FORM_PAGES: FormPage[] = [
         kind: 'fields',
         cells: [
           {
-            field: field(
-              'signatoryFullName',
-              'Print FULL Name of Signatory & Corporate Borrower (inclusive of Trust, if Applicable)',
-              'text'
-            ),
+            field: field('signatoryName', 'Signatory name', 'text', {
+              readOnly: true,
+              hint: 'Filled automatically from Director 1 on page 1.',
+            }),
+            span: 2,
+          },
+          {
+            field: field('signatoryFullName', 'Corporate / borrowing entity name', 'text', {
+              readOnly: true,
+              hint: 'Filled automatically from the borrowing entity full name on page 1.',
+            }),
             span: 2,
           },
         ],
@@ -502,21 +498,8 @@ export const FORM_PAGES: FormPage[] = [
       },
       {
         kind: 'text',
-        heading: 'I/We hereby certify, as evidenced by our signatures & initials below, that:',
+        heading: 'I/We hereby certify, as evidenced by our signatures below, that:',
         body: '1. The information herein is true & correct and is NOT fraudulent, misleading or deceptive in any way. 2. I/We further acknowledge that the lender will be relying on the information in this application in assessing my/our application. 3. I/We have read & understood the attached Privacy Agreement. 4. Unless specifically stated otherwise, this loan application is for Business/ Investment purposes only.',
-      },
-      {
-        kind: 'initials',
-        heading: 'Please initial each box to prove your understanding and acceptance',
-        slots: [
-          {
-            id: 'director1Initials',
-            label: 'Director 1 / Guarantor 1 initials',
-            required: true,
-            compact: true,
-          },
-          { id: 'director2Initials', label: 'Director 2 / Guarantor 2 initials', compact: true },
-        ],
       },
       {
         kind: 'signatures',
@@ -551,26 +534,46 @@ export const FORM_PAGES: FormPage[] = [
         line: {
           signature: {
             id: 'bpdApplicantSignature',
-            label: '1st Signature',
-            required: true,
+            label: '1st Signature — Corporate borrower',
           },
-          name: field('bpdApplicantName', 'Applicant (Print Name)'),
+          signatureFrom: 'corpSignature',
+          name: field('bpdApplicantName', 'Applicant (Print Name)', 'text', {
+            readOnly: true,
+            hint: 'Filled automatically from the borrowing entity full name on page 1.',
+          }),
+          nameFrom: 'borrowingEntity',
           date: field('bpdDate1', 'Date', 'date'),
         },
       },
       {
         kind: 'signLine',
         line: {
-          signature: { id: 'bpdGuarantor1Signature', label: '2nd Signature' },
-          name: field('bpdGuarantor1Name', 'Guarantor (Print Name)'),
+          signature: {
+            id: 'bpdGuarantor1Signature',
+            label: '2nd Signature — Director 1 / Guarantor 1',
+          },
+          signatureFrom: 'director1Signature',
+          name: field('bpdGuarantor1Name', 'Guarantor (Print Name)', 'text', {
+            readOnly: true,
+            hint: 'Filled automatically from Director 1.',
+          }),
+          nameFrom: 'director1Name',
           date: field('bpdDate2', 'Date', 'date'),
         },
       },
       {
         kind: 'signLine',
         line: {
-          signature: { id: 'bpdGuarantor2Signature', label: '3rd Signature' },
-          name: field('bpdGuarantor2Name', 'Guarantor (Print Name)'),
+          signature: {
+            id: 'bpdGuarantor2Signature',
+            label: '3rd Signature — Director 2 / Guarantor 2',
+          },
+          signatureFrom: 'director2Signature',
+          name: field('bpdGuarantor2Name', 'Guarantor (Print Name)', 'text', {
+            readOnly: true,
+            hint: 'Filled automatically from Director 2. Left blank if there is no Director 2.',
+          }),
+          nameFrom: 'director2Name',
           date: field('bpdDate3', 'Date', 'date'),
         },
       },
@@ -583,8 +586,13 @@ export const FORM_PAGES: FormPage[] = [
         kind: 'signLine',
         line: {
           nameFirst: true,
-          name: field('privacyName1', 'Borrower 1 (Print Name)'),
-          signature: { id: 'privacyBorrower1Signature', label: 'Signature', required: true },
+          name: field('privacyName1', 'Borrower 1 (Print Name)', 'text', {
+            readOnly: true,
+            hint: 'Filled automatically from the borrowing entity full name on page 1.',
+          }),
+          nameFrom: 'borrowingEntity',
+          signature: { id: 'privacyBorrower1Signature', label: 'Signature — Corporate borrower' },
+          signatureFrom: 'corpSignature',
           date: field('privacyDate1', 'Date', 'date'),
         },
       },
@@ -592,8 +600,16 @@ export const FORM_PAGES: FormPage[] = [
         kind: 'signLine',
         line: {
           nameFirst: true,
-          name: field('privacyName2', 'Borrower 2 / Guarantor 1 (Print Name)'),
-          signature: { id: 'privacyBorrower2Signature', label: 'Signature' },
+          name: field('privacyName2', 'Borrower 2 / Guarantor 1 (Print Name)', 'text', {
+            readOnly: true,
+            hint: 'Filled automatically from Director 1.',
+          }),
+          nameFrom: 'director1Name',
+          signature: {
+            id: 'privacyBorrower2Signature',
+            label: 'Signature — Director 1 / Guarantor 1',
+          },
+          signatureFrom: 'director1Signature',
           date: field('privacyDate2', 'Date', 'date'),
         },
       },
@@ -601,8 +617,16 @@ export const FORM_PAGES: FormPage[] = [
         kind: 'signLine',
         line: {
           nameFirst: true,
-          name: field('privacyName3', 'Borrower 3 / Guarantor 2 (Print Name)'),
-          signature: { id: 'privacyBorrower3Signature', label: 'Signature' },
+          name: field('privacyName3', 'Borrower 3 / Guarantor 2 (Print Name)', 'text', {
+            readOnly: true,
+            hint: 'Filled automatically from Director 2. Left blank if there is no Director 2.',
+          }),
+          nameFrom: 'director2Name',
+          signature: {
+            id: 'privacyBorrower3Signature',
+            label: 'Signature — Director 2 / Guarantor 2',
+          },
+          signatureFrom: 'director2Signature',
           date: field('privacyDate3', 'Date', 'date'),
         },
       },
