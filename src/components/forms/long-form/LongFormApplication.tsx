@@ -1,21 +1,28 @@
 'use client';
 
 import { AlertCircle } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { AppConfig } from '@/utils/AppConfig';
-import { buildLongFormEmailData } from './emailPayload';
-import { downloadPdf, fillApplicationPdf } from './fillPdf';
+import { getAssetPath } from '@/utils/Helpers';
+import { downloadBlob, FILLED_FORM_FILENAME } from './downloadBlob';
+import {
+  buildLongFormEmailData,
+  buildLongFormSummary,
+  longFormAttachmentName,
+  longFormSummaryText,
+} from './emailPayload';
+import { fillApplicationPdf } from './fillPdf';
+import { FORM_PAGES, type FormPage, type PageSection, pageFields } from './pages';
 import { SignaturePad } from './SignaturePad';
-import { DECLARATION_STATEMENTS, FORM_STEPS } from './steps';
 import type { FieldDef, LongFormDraft, SignatureValue } from './types';
 import { emptySignature, STORAGE_KEY } from './types';
 
 const inputClass =
-  'w-full min-h-12 px-4 py-3 border rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors duration-200';
-const labelClass = 'block text-sm font-medium text-gray-700 mb-2';
+  'w-full min-h-11 border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500';
 const oliveButtonClass =
-  'inline-flex min-h-12 w-full sm:w-auto items-center justify-center px-8 py-4 text-lg font-medium text-white bg-[#556B2F] hover:bg-[#455826] rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[#556B2F] px-6 py-3 text-base font-medium text-white shadow-md hover:bg-[#455826] focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto';
 
 const SUBMIT_ERROR =
   "Sorry, your application didn't send. Please try again, or download a copy and email it to aagtpvtloans@gmail.com.";
@@ -40,7 +47,7 @@ const signatureValue = (draft: LongFormDraft, id: string): SignatureValue =>
 const hasSignature = (value: SignatureValue | undefined) =>
   Boolean(value?.pngDataUrl || value?.typedName.trim());
 
-function FieldInput({
+function FieldControl({
   field,
   value,
   onChange,
@@ -51,26 +58,22 @@ function FieldInput({
 }) {
   if (field.type === 'yesno') {
     return (
-      <fieldset>
-        <legend className={labelClass}>
+      <fieldset className="min-h-11">
+        <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600">
           {field.label}
           {field.required ? ' *' : ''}
         </legend>
-        <div className="flex gap-3">
+        <div className="flex gap-4">
           {['yes', 'no'].map((option) => (
-            <label
-              key={option}
-              className="inline-flex min-h-12 flex-1 items-center justify-center rounded-lg border border-gray-300 px-4"
-            >
+            <label key={option} className="inline-flex min-h-11 items-center gap-2 text-sm">
               <input
                 type="radio"
                 name={field.id}
-                value={option}
                 checked={value === option}
                 onChange={() => onChange(option)}
-                className="mr-2 h-5 w-5"
+                className="h-4 w-4"
               />
-              {option === 'yes' ? 'Yes' : 'No'}
+              {option === 'yes' ? 'YES' : 'NO'}
             </label>
           ))}
         </div>
@@ -78,48 +81,60 @@ function FieldInput({
     );
   }
 
-  const common = {
-    id: field.id,
-    name: field.id,
-    value,
-    required: field.required,
-    autoComplete: field.autoComplete,
-    placeholder: field.placeholder,
-    className: `${inputClass} border-gray-300`,
-    onChange: (
-      event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-    ) => onChange(event.target.value),
-  };
-
   return (
-    <div>
-      <label htmlFor={field.id} className={labelClass}>
+    <label className="block" htmlFor={field.id}>
+      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-600">
         {field.label}
         {field.required ? ' *' : ''}
-      </label>
+      </span>
       {field.type === 'textarea' ? (
-        <textarea {...common} rows={3} />
+        <textarea
+          id={field.id}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          rows={3}
+          className={inputClass}
+        />
       ) : (
         <input
-          {...common}
-          type={
-            field.type === 'currency' || field.type === 'number'
-              ? 'text'
-              : field.type === 'tel'
-                ? 'tel'
-                : field.type
-          }
-          inputMode={
-            field.type === 'currency' || field.type === 'number'
-              ? 'decimal'
-              : field.type === 'tel'
-                ? 'tel'
-                : undefined
-          }
+          id={field.id}
+          type={field.type === 'currency' || field.type === 'number' ? 'text' : field.type}
+          inputMode={field.type === 'currency' || field.type === 'number' ? 'decimal' : undefined}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className={`${inputClass} ${field.type === 'currency' ? 'text-right' : ''}`}
         />
       )}
-      {field.hint && <p className="mt-2 text-xs text-gray-600">{field.hint}</p>}
-    </div>
+      {field.hint && <span className="mt-1 block text-xs text-gray-500">{field.hint}</span>}
+    </label>
+  );
+}
+
+function AmountInput({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block" htmlFor={id}>
+      <span className="mb-1 block text-xs font-semibold text-gray-600">{label}</span>
+      <span className="flex items-center border border-gray-300 bg-white">
+        <span className="px-2 text-sm text-gray-500">$</span>
+        <input
+          id={id}
+          inputMode="decimal"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="min-h-11 w-full border-0 px-2 py-2 text-right text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+      </span>
+    </label>
   );
 }
 
@@ -136,7 +151,17 @@ export default function LongFormApplication() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as LongFormDraft;
-        if (parsed?.values) setDraft({ ...emptyDraft(), ...parsed });
+        if (parsed?.values) {
+          setDraft({
+            ...emptyDraft(),
+            ...parsed,
+            values: {
+              ...parsed.values,
+              applicationDate: todayIso(),
+            },
+            step: Math.min(Math.max(parsed.step || 0, 0), FORM_PAGES.length - 1),
+          });
+        }
       }
     } catch {
       // Ignore unreadable saved progress.
@@ -149,8 +174,8 @@ export default function LongFormApplication() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
   }, [draft, hydrated, submitted]);
 
-  const step = FORM_STEPS[draft.step] ?? FORM_STEPS[0];
-  const progress = Math.round(((draft.step + 1) / FORM_STEPS.length) * 100);
+  const page = FORM_PAGES[draft.step] ?? FORM_PAGES[0];
+  const progress = Math.round(((draft.step + 1) / FORM_PAGES.length) * 100);
 
   const setValue = (id: string, value: string) =>
     setDraft((current) => ({ ...current, values: { ...current.values, [id]: value } }));
@@ -162,9 +187,9 @@ export default function LongFormApplication() {
     }));
 
   const missingRequired = useMemo(() => {
-    if (!step) return [];
-    return step.fields.filter((field) => field.required && !draft.values[field.id]?.trim());
-  }, [draft.values, step]);
+    if (!page) return [];
+    return pageFields(page).filter((field) => field.required && !draft.values[field.id]?.trim());
+  }, [draft.values, page]);
 
   const goTo = (next: number) => {
     setError('');
@@ -172,12 +197,37 @@ export default function LongFormApplication() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const pageSignatureProblem = (current: FormPage) => {
+    if (current.id === 'page-2') {
+      if (!hasSignature(draft.signatures.corpInitials)) return 'Initial the company declaration.';
+      if (!hasSignature(draft.signatures.corpSignature)) return 'Sign for the corporate borrower.';
+      if (!draft.values.signatoryFullName?.trim()) {
+        return 'Print the full name of the signatory and corporate borrower.';
+      }
+    }
+    if (current.id === 'page-4') {
+      if (!hasSignature(draft.signatures.director1Initials)) {
+        return 'Initial the director / guarantor declaration.';
+      }
+      if (!hasSignature(draft.signatures.director1Signature)) {
+        return 'Director / guarantor 1 must sign.';
+      }
+    }
+    return '';
+  };
+
   const handleNext = () => {
+    if (!page) return;
     if (missingRequired.length > 0) {
       setError(`Please complete: ${missingRequired.map((field) => field.label).join(', ')}.`);
       return;
     }
-    goTo(Math.min(draft.step + 1, FORM_STEPS.length - 1));
+    const signatureProblem = pageSignatureProblem(page);
+    if (signatureProblem) {
+      setError(signatureProblem);
+      return;
+    }
+    goTo(Math.min(draft.step + 1, FORM_PAGES.length - 1));
   };
 
   const clearForm = () => {
@@ -190,22 +240,11 @@ export default function LongFormApplication() {
   };
 
   const validateDeclarations = () => {
-    if (!draft.values.signatoryFullName?.trim()) {
-      return 'Enter the print name of the corporate signatory.';
-    }
     if (
-      !hasSignature(draft.signatures.corpInitials) ||
-      !hasSignature(draft.signatures.director1Initials)
-    ) {
-      return 'Add initials for the corporate signatory and director / guarantor 1.';
-    }
-    if (
-      !hasSignature(draft.signatures.corpSignature) ||
-      !hasSignature(draft.signatures.director1Signature) ||
       !hasSignature(draft.signatures.bpdApplicantSignature) ||
       !hasSignature(draft.signatures.privacyBorrower1Signature)
     ) {
-      return 'Sign the corporate declaration, director declaration, business purpose declaration and privacy consent.';
+      return 'Sign the business purpose declaration and privacy consent.';
     }
     if (draft.values.agreeToTerms !== 'yes') {
       return 'Please agree to the Terms and Conditions and Privacy Policy.';
@@ -222,12 +261,20 @@ export default function LongFormApplication() {
     setIsSubmitting(true);
     setError('');
     try {
-      const bytes = await fillApplicationPdf(draft);
+      const submission: LongFormDraft = {
+        ...draft,
+        values: { ...draft.values, applicationDate: todayIso() },
+      };
+      const bytes = await fillApplicationPdf(submission);
       setPdfBytes(bytes);
-      const { submitForm } = await import('@/lib/form-handler');
-      const result = await submitForm({
-        kind: 'long-application',
-        data: await buildLongFormEmailData(draft),
+      const { submitLongFormWithPdf } = await import('@/lib/form-handler');
+      const summary = buildLongFormSummary(submission);
+      const result = await submitLongFormWithPdf({
+        summary,
+        message: longFormSummaryText(summary),
+        pdfBytes: bytes,
+        filename: longFormAttachmentName(submission.values.borrowingEntity || ''),
+        fallbackData: await buildLongFormEmailData(submission),
       });
       if (result?.success !== true) {
         setError(SUBMIT_ERROR);
@@ -243,7 +290,12 @@ export default function LongFormApplication() {
     }
   };
 
-  if (!step) return null;
+  const downloadFilledPdf = () => {
+    if (!pdfBytes) return;
+    downloadBlob(pdfBytes, FILLED_FORM_FILENAME);
+  };
+
+  if (!page) return null;
 
   if (submitted) {
     return (
@@ -254,11 +306,7 @@ export default function LongFormApplication() {
         <h2 className="mb-3 text-3xl font-bold text-gray-900">Thank you for your application</h2>
         <p className="mb-6 text-lg text-gray-600">AAGT will respond within 2 hours.</p>
         {pdfBytes && (
-          <button
-            type="button"
-            className={oliveButtonClass}
-            onClick={() => downloadPdf(pdfBytes, 'aagt-long-form-application.pdf')}
-          >
+          <button type="button" className={oliveButtonClass} onClick={downloadFilledPdf}>
             Download a copy of your application
           </button>
         )}
@@ -269,12 +317,244 @@ export default function LongFormApplication() {
     );
   }
 
+  const renderSection = (section: PageSection, index: number) => {
+    if (section.kind === 'fields') {
+      return (
+        <section key={`${page.id}-fields-${index}`} className="border border-gray-800">
+          {section.heading && (
+            <h3 className="border-b border-gray-800 bg-gray-100 px-3 py-2 text-sm font-bold text-gray-900">
+              {section.heading}
+            </h3>
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-2">
+            {section.cells.map((cell) => (
+              <div
+                key={cell.field.id}
+                className={`border-b border-gray-300 p-3 md:border-r ${
+                  cell.span === 2 ? 'md:col-span-2' : ''
+                }`}
+              >
+                <FieldControl
+                  field={cell.field}
+                  value={draft.values[cell.field.id] || ''}
+                  onChange={(value) => setValue(cell.field.id, value)}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    if (section.kind === 'assets') {
+      return (
+        <section key={`${page.id}-assets`} className="border border-gray-800">
+          <h3 className="bg-gray-200 px-3 py-2 text-center text-sm font-bold tracking-wide text-gray-900">
+            {section.heading}
+          </h3>
+          <div className="divide-y divide-gray-300">
+            {section.rows.map((row) => (
+              <div
+                key={`${row.label}-${row.value}`}
+                className="grid grid-cols-1 gap-3 p-3 md:grid-cols-4"
+              >
+                <div className="block md:col-span-1">
+                  <span className="mb-1 block text-xs font-semibold text-gray-600">
+                    {row.label}
+                  </span>
+                  {row.address ? (
+                    <textarea
+                      aria-label={row.label}
+                      value={draft.values[row.address] || ''}
+                      onChange={(event) => setValue(row.address as string, event.target.value)}
+                      rows={2}
+                      className={inputClass}
+                    />
+                  ) : null}
+                </div>
+                {row.value && (
+                  <AmountInput
+                    id={row.value}
+                    label="Estimated Value"
+                    value={draft.values[row.value] || ''}
+                    onChange={(value) => setValue(row.value as string, value)}
+                  />
+                )}
+                {row.detail &&
+                  (row.detailLabel === 'Debtors' || row.detailLabel === 'Personal Effects' ? (
+                    <AmountInput
+                      id={row.detail}
+                      label={row.detailLabel}
+                      value={draft.values[row.detail] || ''}
+                      onChange={(value) => setValue(row.detail as string, value)}
+                    />
+                  ) : (
+                    <label className="block" htmlFor={row.detail}>
+                      <span className="mb-1 block text-xs font-semibold text-gray-600">
+                        {row.detailLabel}
+                      </span>
+                      <input
+                        id={row.detail}
+                        value={draft.values[row.detail] || ''}
+                        onChange={(event) => setValue(row.detail as string, event.target.value)}
+                        className={inputClass}
+                      />
+                    </label>
+                  ))}
+                {row.owner && (
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-gray-600">
+                      Registered Owner, Date Purchased, & Amount Paid
+                    </span>
+                    <input
+                      value={draft.values[row.owner] || ''}
+                      onChange={(event) => setValue(row.owner as string, event.target.value)}
+                      className={inputClass}
+                    />
+                  </label>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    if (section.kind === 'liabilities') {
+      return (
+        <section key={`${page.id}-liabilities`} className="border border-gray-800">
+          <h3 className="bg-gray-200 px-3 py-2 text-center text-sm font-bold tracking-wide text-gray-900">
+            {section.heading}
+          </h3>
+          <div className="hidden grid-cols-5 gap-2 border-b border-gray-300 bg-gray-50 px-3 py-2 text-xs font-bold uppercase text-gray-700 md:grid">
+            <span>Liabilities</span>
+            <span>Original loan amt / credit limit</span>
+            <span>Lender name(s)</span>
+            <span>Outstanding amount</span>
+            <span>Monthly payment</span>
+          </div>
+          <div className="divide-y divide-gray-300">
+            {section.rows.map((row) => (
+              <div key={row.prefix} className="grid grid-cols-1 gap-3 p-3 md:grid-cols-5">
+                <p className="self-center text-sm font-semibold text-gray-800">{row.label}</p>
+                <AmountInput
+                  id={`${row.prefix}Limit`}
+                  label="Original loan amt / credit limit"
+                  value={draft.values[`${row.prefix}Limit`] || ''}
+                  onChange={(value) => setValue(`${row.prefix}Limit`, value)}
+                />
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-gray-600 md:sr-only">
+                    Lender name(s)
+                  </span>
+                  <input
+                    value={draft.values[`${row.prefix}Lender`] || ''}
+                    onChange={(event) => setValue(`${row.prefix}Lender`, event.target.value)}
+                    className={inputClass}
+                  />
+                </label>
+                <AmountInput
+                  id={`${row.prefix}Outstanding`}
+                  label="Outstanding amount"
+                  value={draft.values[`${row.prefix}Outstanding`] || ''}
+                  onChange={(value) => setValue(`${row.prefix}Outstanding`, value)}
+                />
+                <AmountInput
+                  id={`${row.prefix}Payment`}
+                  label="Monthly payment"
+                  value={draft.values[`${row.prefix}Payment`] || ''}
+                  onChange={(value) => setValue(`${row.prefix}Payment`, value)}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    if (section.kind === 'text') {
+      return (
+        <section key={`${page.id}-text-${index}`} className="border border-gray-800 p-4">
+          <h3 className="mb-2 text-sm font-bold text-gray-900">{section.heading}</h3>
+          <p className="text-sm leading-relaxed text-gray-700">{section.body}</p>
+        </section>
+      );
+    }
+
+    if (section.kind === 'signLine') {
+      const { signature, name, date, nameFirst } = section.line;
+      const nameField = (
+        <FieldControl
+          field={name}
+          value={draft.values[name.id] || ''}
+          onChange={(value) => setValue(name.id, value)}
+        />
+      );
+      const dateField = (
+        <FieldControl
+          field={date}
+          value={draft.values[date.id] || ''}
+          onChange={(value) => setValue(date.id, value)}
+        />
+      );
+      return (
+        <section key={`${page.id}-signline-${signature.id}`} className="border border-gray-800 p-3">
+          {nameFirst && <div className="mb-3">{nameField}</div>}
+          <SignaturePad
+            id={signature.id}
+            label={signature.label}
+            compact={signature.compact}
+            required={signature.required}
+            value={signatureValue(draft, signature.id)}
+            onChange={(value) => setSignature(signature.id, value)}
+          />
+          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+            {!nameFirst && nameField}
+            {dateField}
+          </div>
+        </section>
+      );
+    }
+
+    return (
+      <section key={`${page.id}-sign-${index}`} className="space-y-3 border border-gray-800 p-3">
+        {section.heading && <h3 className="text-sm font-bold text-gray-900">{section.heading}</h3>}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {section.slots.map((slot) => (
+            <SignaturePad
+              key={slot.id}
+              id={slot.id}
+              label={slot.label}
+              compact={slot.compact}
+              required={slot.required}
+              value={signatureValue(draft, slot.id)}
+              onChange={(value) => setSignature(slot.id, value)}
+            />
+          ))}
+        </div>
+      </section>
+    );
+  };
+
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-lg sm:p-8">
-      <div className="mb-6">
+    <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-lg sm:p-6">
+      <div className="mb-5 flex flex-col items-center text-center">
+        <Image
+          src={getAssetPath('/images/aagt-stone-logo.png')}
+          alt="AAGT Private Loans"
+          width={160}
+          height={64}
+          className="mb-3 h-16 w-auto"
+        />
+        <p className="bg-gray-200 px-4 py-1 text-sm font-bold tracking-wide text-gray-900">
+          BUSINESS/ INVESTMENT - LOAN APPLICATION
+        </p>
+      </div>
+
+      <div className="mb-5">
         <div className="mb-2 flex flex-col gap-2 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Step {draft.step + 1} of {FORM_STEPS.length}: {step.title}
+            Page {draft.step + 1} of 5: {page.name}
           </p>
           <button
             type="button"
@@ -295,7 +575,7 @@ export default function LongFormApplication() {
       {error && (
         <div
           role="alert"
-          className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800"
+          className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800"
         >
           <div className="flex items-center gap-3">
             <AlertCircle className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
@@ -305,7 +585,7 @@ export default function LongFormApplication() {
             <button
               type="button"
               className={`${oliveButtonClass} mt-4`}
-              onClick={() => downloadPdf(pdfBytes, 'aagt-long-form-application.pdf')}
+              onClick={downloadFilledPdf}
             >
               Download a copy of your application
             </button>
@@ -313,169 +593,46 @@ export default function LongFormApplication() {
         </div>
       )}
 
-      <h2 className="mb-2 text-2xl font-bold text-gray-900">{step.title}</h2>
-      {step.intro && <p className="mb-6 text-gray-600">{step.intro}</p>}
+      {page.heading !== 'BUSINESS/ INVESTMENT - LOAN APPLICATION' &&
+        page.heading !==
+          (page.sections[0] && 'heading' in page.sections[0] ? page.sections[0].heading : '') && (
+          <h2 className="mb-2 text-center text-lg font-bold text-gray-900">{page.heading}</h2>
+        )}
+      {page.intro && <p className="mb-4 text-sm leading-relaxed text-gray-700">{page.intro}</p>}
 
       <form
-        className="space-y-5"
+        className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
-          if (draft.step === FORM_STEPS.length - 1) void handleSubmit();
+          if (draft.step === FORM_PAGES.length - 1) void handleSubmit();
           else handleNext();
         }}
       >
-        {step.fields.map((field) => (
-          <FieldInput
-            key={field.id}
-            field={field}
-            value={draft.values[field.id] || ''}
-            onChange={(value) => setValue(field.id, value)}
-          />
-        ))}
+        {page.sections.map((section, index) => renderSection(section, index))}
 
-        {step.id === 'declarations' && (
-          <div className="space-y-6">
-            <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-              <h3 className="mb-3 text-lg font-semibold text-gray-900">
-                Please initial each statement
-              </h3>
-              <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-700">
-                {DECLARATION_STATEMENTS.map((statement) => (
-                  <li key={statement}>{statement}</li>
-                ))}
-              </ol>
-            </div>
-            <SignaturePad
-              id="corpInitials"
-              label="Corporate signatory initials"
-              compact
-              required
-              value={signatureValue(draft, 'corpInitials')}
-              onChange={(value) => setSignature('corpInitials', value)}
+        {page.id === 'page-5' && (
+          <label className="flex min-h-12 items-start gap-3 text-sm text-gray-700">
+            <input
+              type="checkbox"
+              checked={draft.values.agreeToTerms === 'yes'}
+              onChange={(event) => setValue('agreeToTerms', event.target.checked ? 'yes' : '')}
+              className="mt-1 h-6 w-6 flex-shrink-0"
             />
-            <SignaturePad
-              id="director1Initials"
-              label="Director / guarantor 1 initials"
-              compact
-              required
-              value={signatureValue(draft, 'director1Initials')}
-              onChange={(value) => setSignature('director1Initials', value)}
-            />
-            <SignaturePad
-              id="director2Initials"
-              label="Director / guarantor 2 initials (if applicable)"
-              compact
-              value={signatureValue(draft, 'director2Initials')}
-              onChange={(value) => setSignature('director2Initials', value)}
-            />
-
-            <SignaturePad
-              id="corpSignature"
-              label="Signature for corporate borrower"
-              required
-              value={signatureValue(draft, 'corpSignature')}
-              onChange={(value) => setSignature('corpSignature', value)}
-            />
-            <SignaturePad
-              id="director1Signature"
-              label="Director / guarantor 1 signature"
-              required
-              value={signatureValue(draft, 'director1Signature')}
-              onChange={(value) => setSignature('director1Signature', value)}
-            />
-            <SignaturePad
-              id="director2Signature"
-              label="Director / guarantor 2 signature (if applicable)"
-              value={signatureValue(draft, 'director2Signature')}
-              onChange={(value) => setSignature('director2Signature', value)}
-            />
-
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-gray-800">
-              <h3 className="mb-2 font-semibold">Business purpose declaration</h3>
-              <p>
-                The credit is to be applied wholly or predominantly for business or investment
-                purposes. Do not sign unless this is the case.
-              </p>
-            </div>
-            <SignaturePad
-              id="bpdApplicantSignature"
-              label="Business purpose declaration: applicant signature"
-              required
-              value={signatureValue(draft, 'bpdApplicantSignature')}
-              onChange={(value) => setSignature('bpdApplicantSignature', value)}
-            />
-            <SignaturePad
-              id="bpdGuarantor1Signature"
-              label="Business purpose declaration: guarantor 1 signature"
-              value={signatureValue(draft, 'bpdGuarantor1Signature')}
-              onChange={(value) => setSignature('bpdGuarantor1Signature', value)}
-            />
-            <SignaturePad
-              id="bpdGuarantor2Signature"
-              label="Business purpose declaration: guarantor 2 signature (if applicable)"
-              value={signatureValue(draft, 'bpdGuarantor2Signature')}
-              onChange={(value) => setSignature('bpdGuarantor2Signature', value)}
-            />
-
-            <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
-              <h3 className="mb-2 font-semibold text-gray-900">
-                Privacy Act 1988 and general consent
-              </h3>
-              <p>
-                By signing, you consent to AAGT collecting, using and disclosing personal
-                information to assess this application, including with credit reporting agencies and
-                advisers, as described in the Privacy Policy.
-              </p>
-            </div>
-            <SignaturePad
-              id="privacyBorrower1Signature"
-              label="Privacy consent: applicant signature"
-              required
-              value={signatureValue(draft, 'privacyBorrower1Signature')}
-              onChange={(value) => setSignature('privacyBorrower1Signature', value)}
-            />
-            <SignaturePad
-              id="privacyBorrower2Signature"
-              label="Privacy consent: guarantor 1 signature"
-              value={signatureValue(draft, 'privacyBorrower2Signature')}
-              onChange={(value) => setSignature('privacyBorrower2Signature', value)}
-            />
-            <SignaturePad
-              id="privacyBorrower3Signature"
-              label="Privacy consent: guarantor 2 signature (if applicable)"
-              value={signatureValue(draft, 'privacyBorrower3Signature')}
-              onChange={(value) => setSignature('privacyBorrower3Signature', value)}
-            />
-
-            <label className="flex min-h-12 items-start gap-3 text-sm text-gray-700">
-              <input
-                type="checkbox"
-                checked={draft.values.agreeToTerms === 'yes'}
-                onChange={(event) => setValue('agreeToTerms', event.target.checked ? 'yes' : '')}
-                className="mt-1 h-6 w-6 flex-shrink-0"
-              />
-              <span>
-                I agree to the{' '}
-                <Link
-                  href="/terms-and-conditions"
-                  className="inline-flex min-h-11 items-center text-primary-700 underline"
-                >
-                  Terms and Conditions
-                </Link>{' '}
-                and{' '}
-                <Link
-                  href="/privacy-policy"
-                  className="inline-flex min-h-11 items-center text-primary-700 underline"
-                >
-                  Privacy Policy
-                </Link>
-                . *
-              </span>
-            </label>
-          </div>
+            <span>
+              I agree to the{' '}
+              <Link href="/terms-and-conditions" className="text-primary-700 underline">
+                Terms and Conditions
+              </Link>{' '}
+              and{' '}
+              <Link href="/privacy-policy" className="text-primary-700 underline">
+                Privacy Policy
+              </Link>
+              . *
+            </span>
+          </label>
         )}
 
-        <div className="flex flex-col gap-3 pt-4 sm:flex-row">
+        <div className="flex flex-col gap-3 pt-2 sm:flex-row">
           {draft.step > 0 && (
             <button
               type="button"
@@ -485,7 +642,7 @@ export default function LongFormApplication() {
               Back
             </button>
           )}
-          {draft.step < FORM_STEPS.length - 1 ? (
+          {draft.step < FORM_PAGES.length - 1 ? (
             <button type="button" onClick={handleNext} className={oliveButtonClass}>
               Continue
             </button>

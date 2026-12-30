@@ -5,10 +5,23 @@ import { AppConfig } from '@/utils/AppConfig';
  * static export with no server, so this is the only delivery path.
  */
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const STATIC_FORMS_ENDPOINT = 'https://api.staticforms.dev/submit';
+const STATIC_FORMS_MAX_BYTES = Math.floor(4.5 * 1024 * 1024);
+const STATIC_FORMS_TIMEOUT_MS = 15_000;
+
+export type LongFormSummary = {
+  borrowingEntity: string;
+  abnAcn: string;
+  directors: string;
+  email: string;
+  mobile: string;
+  amount: string;
+  purpose: string;
+};
 
 export type FormKind = 'contact' | 'application' | 'long-application';
 
-export interface FormSubmitOptions {
+export interface WebsiteFormSubmitOptions {
   kind: FormKind;
   data: Record<string, unknown>;
   onSuccess?: (result: { success: true; message: string }) => void;
@@ -31,7 +44,7 @@ const subjectFor = (kind: FormKind, data: Record<string, unknown>) => {
   return `New Loan Application - ${data.firstName || ''} ${data.lastName || ''}`.trim();
 };
 
-export async function submitForm({ kind, data, onSuccess, onError }: FormSubmitOptions) {
+export async function submitForm({ kind, data, onSuccess, onError }: WebsiteFormSubmitOptions) {
   const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || AppConfig.web3formsKey;
 
   const payload: Record<string, unknown> = {
@@ -66,4 +79,96 @@ export async function submitForm({ kind, data, onSuccess, onError }: FormSubmitO
     onError?.(message);
     throw error;
   }
+}
+
+const staticFormsSucceeded = (payload: unknown) => {
+  if (!payload || typeof payload !== 'object') return false;
+  return (payload as { success?: unknown }).success === true;
+};
+
+export async function submitLongFormWithPdf({
+  summary,
+  message,
+  pdfBytes,
+  filename,
+  fallbackData,
+}: {
+  summary: LongFormSummary;
+  message: string;
+  pdfBytes: Uint8Array;
+  filename: string;
+  fallbackData: Record<string, unknown>;
+}) {
+  let staticFormsResult: { ok: boolean; status: number; body: string } | null = null;
+
+  try {
+    if (pdfBytes.byteLength > STATIC_FORMS_MAX_BYTES) {
+      throw new Error('The filled PDF is larger than the 4.5 MB Static Forms limit.');
+    }
+
+    const apiKey = process.env.NEXT_PUBLIC_STATIC_FORMS_KEY || AppConfig.staticFormsKey;
+    const body = new FormData();
+    body.append('apiKey', apiKey);
+    body.append('subject', `Long Form Application - ${summary.borrowingEntity}`);
+    body.append('replyTo', summary.email);
+    body.append('email', summary.email);
+    body.append('message', message);
+    body.append(
+      'attachment',
+      new Blob([Uint8Array.from(pdfBytes)], { type: 'application/pdf' }),
+      filename
+    );
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), STATIC_FORMS_TIMEOUT_MS);
+    try {
+      const response = await fetch(STATIC_FORMS_ENDPOINT, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body,
+        signal: controller.signal,
+      });
+      const text = await response.text();
+      staticFormsResult = { ok: response.ok, status: response.status, body: text };
+      let parsed: unknown = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = null;
+      }
+      if (response.ok && staticFormsSucceeded(parsed)) {
+        return {
+          success: true as const,
+          provider: 'staticforms' as const,
+          staticForms: staticFormsResult,
+        };
+      }
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  } catch (error) {
+    staticFormsResult = {
+      ok: false,
+      status: 0,
+      body: error instanceof Error ? error.message : 'Network error',
+    };
+  }
+
+  const fallback = await submitForm({
+    kind: 'long-application',
+    data: fallbackData,
+  });
+  if (fallback?.success === true) {
+    return {
+      success: true as const,
+      provider: 'web3forms' as const,
+      staticForms: staticFormsResult,
+    };
+  }
+
+  return {
+    success: false as const,
+    provider: null,
+    staticForms: staticFormsResult,
+  };
 }

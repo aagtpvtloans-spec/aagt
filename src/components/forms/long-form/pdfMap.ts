@@ -14,8 +14,30 @@ const signedLabel = (signature: SignatureValue | undefined) => {
 
 const initialsLabel = (signature: SignatureValue | undefined) => {
   if (!signature) return '';
-  if (signature.typedName.trim()) return signature.typedName.trim().slice(0, 4).toUpperCase();
-  return signature.pngDataUrl ? 'Init.' : '';
+  const typed = signature.typedName.trim();
+  if (typed) {
+    const parts = typed.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase();
+    }
+    return typed.slice(0, 2).toUpperCase();
+  }
+  return signature.pngDataUrl ? 'IN' : '';
+};
+
+export const INITIAL_PDF_FIELDS: Record<string, string[]> = {
+  corpInitials: ['p2_initial_1a', 'p2_initial_2a', 'p2_initial_3a', 'p2_initial_4a'],
+  director1Initials: [
+    'p2_initial_1b',
+    'p2_initial_2b',
+    'p2_initial_3b',
+    'p2_initial_4b',
+    'p4_initial_1a',
+    'p4_initial_2a',
+    'p4_initial_3a',
+    'p4_initial_4a',
+  ],
+  director2Initials: ['p4_initial_1b', 'p4_initial_2b', 'p4_initial_3b', 'p4_initial_4b'],
 };
 
 export const SIGNATURE_PDF_FIELDS: Record<string, string[]> = {
@@ -34,7 +56,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
   const v = draft.values;
   const s = draft.signatures;
   const appDate = splitDate(v.applicationDate || '');
-  const gDate = splitDate(v.guarantorDate || v.applicationDate || '');
+  const gDate = splitDate(v.applicationDate || '');
   const bpd1 = splitDate(v.bpdDate1 || v.applicationDate || '');
   const bpd2 = splitDate(v.bpdDate2 || v.applicationDate || '');
   const bpd3 = splitDate(v.bpdDate3 || v.applicationDate || '');
@@ -46,7 +68,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
   const d2Initials = initialsLabel(s.director2Initials);
 
   return {
-    p1_borrower_i_we: v.borrowerNames || v.borrowingEntity || '',
+    p1_borrower_i_we: v.borrowingEntity || '',
     p1_date_day: appDate.day,
     p1_date_month: appDate.month,
     p1_date_year: appDate.year,
@@ -54,7 +76,6 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     businessinvestment_9_0: v.registeredAddress || '',
     businessinvestment_8_0: v.tradingAddress || '',
     businessinvestment_9_1: v.periodOfOccupation || '',
-    businessinvestment_4_1_1_0: v.acn || '',
     businessinvestment_1_0: v.dateOfIncorporation || '',
     businessinvestment_1_1: v.acn || '',
     businessinvestment_2_0: v.workPhone || '',
@@ -72,8 +93,8 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     businessinvestment_7_0: v.securityProperty || '',
     businessinvestment_8_1: v.solicitorFirm || '',
     businessinvestment_0_1_1_1_0_0: v.solicitorContact || '',
-    businessinvestment_0_1_1_1_0_1: v.solicitorFax || '',
-    businessinvestment_7_1: v.solicitorPhone || '',
+    businessinvestment_0_1_1_1_0_1: v.solicitorPhone || '',
+    businessinvestment_7_1: v.solicitorFax || '',
     businessinvestment_0_1_1_1_1_0: v.solicitorEmail || '',
     businessinvestment_0_1_1_1_1_1: v.loanTerm || '',
     businessinvestment_0_1_1_1_2_0: v.loanAmount || '',
@@ -148,21 +169,22 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     p2_signatory_full_name_1: v.signatoryFullName || '',
     businessinvestment_0_1_1_1_4_0_4_0_2_1_1: v.borrowingEntity || '',
 
-    p3_guarantors_i_we:
-      v.guarantorNames || [v.director1Name, v.director2Name].filter(Boolean).join(' and '),
+    p3_guarantors_i_we: [v.director1Name, v.director2Name]
+      .map((name) => name?.trim())
+      .filter(Boolean)
+      .join(' & '),
     p3_date_day: gDate.day,
     p3_date_month: gDate.month,
     p3_date_year: gDate.year,
     p3_director1_name: v.director1Name || '',
     businessinvestment_0_1_1_1_4_0_4_0_1_0_1: v.d1Address || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_1: v.d1ResidenceYears || '',
-    businessinvestment_4_1_1_1_0: v.d1Dob || '',
-    businessinvestment_0_1_1_1_4_0_4_0_4_0: v.d1HomePhone || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_1_1: v.d1WorkPhone || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_0_1: v.d1Mobile || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_0_0: v.d1Email || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_1_0: v.d1MaritalStatus || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_1_0: v.d1MaritalYears || '',
+    businessinvestment_0_1_1_1_4_0_4_0_4_0: v.d1Dob || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_1_1: v.d1HomePhone || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_0_1: v.d1WorkPhone || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_0_0: v.d1Mobile || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_1_0: v.d1Email || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_1_0: v.d1MaritalStatus || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_1_1: v.d1MaritalYears || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_2_0: v.d1Employer || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_2_1: v.d1EmploymentTerm || '',
@@ -174,13 +196,12 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     p3_director2_name: v.director2Name || '',
     businessinvestment_0_1_1_1_4_0_4_0_2_0_1: v.d2Address || '',
     businessinvestment_0_1_1_1_4_0_4_0_4_1_0_0: v.d2ResidenceYears || '',
-    businessinvestment_4_1_1_1_1: v.d2Dob || '',
-    businessinvestment_0_1_1_1_4_0_4_0_4_1_1_0: v.d2HomePhone || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_0: v.d2WorkPhone || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_1: v.d2Mobile || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_2: v.d2Email || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_3: v.d2MaritalStatus || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_3_1: v.d2MaritalYears || '',
+    businessinvestment_0_1_1_1_4_0_4_0_4_1_1_0: v.d2Dob || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_0: v.d2HomePhone || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_1: v.d2WorkPhone || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_2: v.d2Mobile || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_3: v.d2Email || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_3_1: v.d2MaritalStatus || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_3_0: v.d2MaritalYears || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_4_0: v.d2Employer || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_4_1: v.d2EmploymentTerm || '',
@@ -192,8 +213,8 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     businessinvestment_0_1_1_1_4_0_4_0_3_0_7_0: v.personalAccountant || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_9_1_0_1: v.personalSolicitorFirm || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_9_1_0_0: v.personalSolicitorContact || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_9_1_1_1: v.personalSolicitorFax || '',
-    businessinvestment_0_1_1_1_4_0_4_0_3_0_9_0: v.personalSolicitorPhone || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_9_1_1_1: v.personalSolicitorPhone || '',
+    businessinvestment_0_1_1_1_4_0_4_0_3_0_9_0: v.personalSolicitorFax || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_9_1_2_1: v.personalSolicitorEmail || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_7_1: v.confirmLoanTerm || v.loanTerm || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_8_0: v.confirmLoanAmount || v.loanAmount || '',
@@ -208,8 +229,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     businessinvestment_0_1_1_1_4_0_0_0_1_1: v.dirInvestRent || '',
     businessinvestment_0_1_1_1_3_0_1_1: v.dirInvestOwner || '',
     businessinvestment_0_1_1_1_4_0_1_1_0_1: v.dirCash || '',
-    businessinvestment_0_1_1_1_4_0_2_0_0_1: v.dirPersonalEffects || '',
-    businessinvestment_0_1_1_1_4_0_2_1_0_1: v.dirPersonalEffectsNames || '',
+    businessinvestment_0_1_1_1_4_0_2_1_0_1: v.dirPersonalEffects || '',
     p4_motor_vehicle_value_1: v.dirMotorValue || '',
     businessinvestment_0_1_1_1_4_0_2_0_1_1: v.dirMotorType || '',
     businessinvestment_0_1_1_1_4_0_1_1_1_1: v.dirMotorValue2 || '',

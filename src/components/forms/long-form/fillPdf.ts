@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { FULL_APPLICATION_FORM_PATH } from '@/components/forms/FullApplicationFormLink';
 import { getAssetPath } from '@/utils/Helpers';
-import { SIGNATURE_PDF_FIELDS, toPdfFields, trusteeChecked } from './pdfMap';
+import { INITIAL_PDF_FIELDS, SIGNATURE_PDF_FIELDS, toPdfFields, trusteeChecked } from './pdfMap';
 import type { LongFormDraft } from './types';
 
 const dataUrlToBytes = (dataUrl: string) => {
@@ -15,7 +15,11 @@ const dataUrlToBytes = (dataUrl: string) => {
   return bytes;
 };
 
-const fontSizeForField = (height: number) => Math.max(6, Math.min(9, Math.floor(height - 3)));
+const fontSizeForField = (width: number, height: number, value: string) => {
+  const byHeight = Math.max(5, Math.min(9, Math.floor(height - 3)));
+  const byWidth = Math.max(5, Math.floor((width - 2) / Math.max(value.length * 0.55, 1)));
+  return Math.min(byHeight, byWidth);
+};
 
 export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Array> {
   const response = await fetch(getAssetPath(FULL_APPLICATION_FORM_PATH));
@@ -29,18 +33,24 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
   const form = pdf.getForm();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const fields = toPdfFields(draft);
-  const drawnSignatureFields = new Set(
+  const imageSignatureFields = new Set(
     Object.entries(SIGNATURE_PDF_FIELDS)
+      .filter(([signatureId]) => Boolean(draft.signatures[signatureId]?.pngDataUrl))
+      .flatMap(([, fieldNames]) => fieldNames)
+  );
+  const drawnInitialFields = new Set(
+    Object.entries(INITIAL_PDF_FIELDS)
+      .filter(([signatureId]) => draft.signatures[signatureId]?.mode === 'draw')
       .filter(([signatureId]) => Boolean(draft.signatures[signatureId]?.pngDataUrl))
       .flatMap(([, fieldNames]) => fieldNames)
   );
 
   for (const [name, value] of Object.entries(fields)) {
-    if (!value || drawnSignatureFields.has(name)) continue;
+    if (!value || imageSignatureFields.has(name) || drawnInitialFields.has(name)) continue;
     try {
       const field = form.getTextField(name);
-      const height = field.acroField.getWidgets()[0]?.getRectangle().height ?? 12;
-      const size = fontSizeForField(height);
+      const rect = field.acroField.getWidgets()[0]?.getRectangle();
+      const size = fontSizeForField(rect?.width ?? 80, rect?.height ?? 12, value);
       field.acroField.setDefaultAppearance(`0 g /${font.name} ${size} Tf`);
       field.setText(value);
     } catch {
@@ -56,11 +66,11 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
     // Trustee status is optional if the PDF field type differs.
   }
 
-  for (const [signatureId, fieldNames] of Object.entries(SIGNATURE_PDF_FIELDS)) {
+  const drawSignatureImage = async (signatureId: string, fieldNames: string[]) => {
     const png = draft.signatures[signatureId]?.pngDataUrl;
-    if (!png) continue;
+    if (!png) return;
     const bytes = dataUrlToBytes(png);
-    if (!bytes) continue;
+    if (!bytes) return;
     try {
       const image = await pdf.embedPng(bytes);
       for (const fieldName of fieldNames) {
@@ -76,38 +86,35 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
           const pageRef = widget.P();
           const page = pdf.getPages().find((candidate) => candidate.ref === pageRef);
           if (!page) continue;
+          const scale = Math.min(rect.width / image.width, rect.height / image.height);
+          const width = image.width * scale;
+          const height = image.height * scale;
           page.drawImage(image, {
-            x: rect.x,
-            y: rect.y,
-            width: rect.width,
-            height: rect.height,
+            x: rect.x + Math.max(0, (rect.width - width) / 2),
+            y: rect.y + Math.max(0, (rect.height - height) / 2),
+            width,
+            height,
           });
         }
       }
     } catch {
       // Keep going if a signature image cannot be drawn.
     }
+  };
+
+  for (const [signatureId, fieldNames] of Object.entries(SIGNATURE_PDF_FIELDS)) {
+    await drawSignatureImage(signatureId, fieldNames);
+  }
+  for (const [signatureId, fieldNames] of Object.entries(INITIAL_PDF_FIELDS)) {
+    if (draft.signatures[signatureId]?.mode !== 'draw') continue;
+    await drawSignatureImage(signatureId, fieldNames);
   }
 
   form.updateFieldAppearances(font);
 
-  try {
-    form.flatten();
-  } catch {
-    // If flattening fails, the filled appearances are still present.
-  }
-
-  return pdf.save();
+  // pdf-lib flatten writes widget appearances that Poppler rejects.
+  // Updated appearances keep the filled values visible without that rewrite.
+  return pdf.save({ useObjectStreams: false });
 }
 
-export function downloadPdf(bytes: Uint8Array, filename: string) {
-  const blob = new Blob([bytes], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
+export { downloadBlob as downloadPdf } from './downloadBlob';
