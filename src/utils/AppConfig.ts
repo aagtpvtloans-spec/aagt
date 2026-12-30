@@ -83,8 +83,9 @@ export const AppConfig = {
     'Available 24/7 — anytime, anywhere',
   ],
 
-  // Third-party form delivery. Web3Forms access keys are public by design.
+  // Third-party form delivery. These keys are public by design.
   web3formsKey: '4d705a31-ec63-40d2-b497-6da0b50a5294',
+  staticFormsKey: 'sf_a763905274ce3a77116555af',
 } as const;
 
 export const formatAud = (amount: number) =>

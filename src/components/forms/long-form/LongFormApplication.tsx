@@ -11,6 +11,7 @@ import {
   buildLongFormEmailData,
   buildLongFormSummary,
   longFormAttachmentName,
+  longFormSummaryText,
 } from './emailPayload';
 import { fillApplicationPdf } from './fillPdf';
 import { FORM_PAGES, type FormPage, type PageSection, pageFields } from './pages';
@@ -267,8 +268,10 @@ export default function LongFormApplication() {
       const bytes = await fillApplicationPdf(submission);
       setPdfBytes(bytes);
       const { submitLongFormWithPdf } = await import('@/lib/form-handler');
+      const summary = buildLongFormSummary(submission);
       const result = await submitLongFormWithPdf({
-        summary: buildLongFormSummary(submission),
+        summary,
+        message: longFormSummaryText(summary),
         pdfBytes: bytes,
         filename: longFormAttachmentName(submission.values.borrowingEntity || ''),
         fallbackData: await buildLongFormEmailData(submission),

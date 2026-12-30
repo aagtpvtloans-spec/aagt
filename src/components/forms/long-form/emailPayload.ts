@@ -181,24 +181,36 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
 
 export function buildLongFormSummary(draft: LongFormDraft) {
   const values = draft.values;
+  const abn = values.companyAbn?.trim() || '';
+  const acn = values.acn?.trim() || '';
   return {
     borrowingEntity: values.borrowingEntity?.trim() || '',
+    abnAcn: [abn && `ABN ${abn}`, acn && `ACN ${acn}`].filter(Boolean).join(', '),
     directors: directorsLabel(values),
     email: values.email?.trim() || '',
     mobile: values.mobilePhone?.trim() || '',
     amount: values.loanAmount?.trim() ? withDollar(values.loanAmount) : '',
-    term: values.loanTerm?.trim() ? `${values.loanTerm.trim()} months` : '',
-    securityAddress: values.securityProperty?.trim() || '',
     purpose: values.loanPurpose?.trim() || '',
-    submittedAt: brisbaneTimestamp(),
   };
+}
+
+export function longFormSummaryText(summary: ReturnType<typeof buildLongFormSummary>) {
+  return [
+    `Entity: ${summary.borrowingEntity}`,
+    `ABN/ACN: ${summary.abnAcn || 'not given'}`,
+    `Loan amount: ${summary.amount || 'not given'}`,
+    `Purpose: ${summary.purpose || 'not given'}`,
+    `Directors: ${summary.directors || 'not given'}`,
+    `Phone: ${summary.mobile || 'not given'}`,
+    `Email: ${summary.email || 'not given'}`,
+  ].join('\n');
 }
 
 export function longFormAttachmentName(borrowingEntity: string) {
   const safe = borrowingEntity
     .trim()
-    .replace(/[^\w.-]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/[\\/:*?"<>|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   return `AAGT-Long-Form-Application-${safe || 'Application'}.pdf`;
 }
