@@ -150,7 +150,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     p2_initial_4a: '',
     p2_initial_4b: '',
     p2_corp_borrower_signature: signedLabel(s.corpSignature),
-    p2_signatory_full_name_1: entityName,
+    p2_signatory_full_name_1: v.director1Name || '',
     businessinvestment_0_1_1_1_4_0_4_0_2_1_1: entityName,
 
     p3_guarantors_i_we: [v.director1Name, v.director2Name]

@@ -291,6 +291,13 @@ export const FORM_PAGES: FormPage[] = [
         kind: 'fields',
         cells: [
           {
+            field: field('signatoryName', 'Signatory name', 'text', {
+              readOnly: true,
+              hint: 'Filled automatically from Director 1 on page 1.',
+            }),
+            span: 2,
+          },
+          {
             field: field('signatoryFullName', 'Corporate / borrowing entity name', 'text', {
               readOnly: true,
               hint: 'Filled automatically from the borrowing entity full name on page 1.',

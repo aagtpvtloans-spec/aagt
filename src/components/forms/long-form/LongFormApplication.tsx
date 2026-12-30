@@ -76,6 +76,7 @@ const DATE_FIELD_IDS = [
 
 const withEntityName = (values: Record<string, string>) => ({
   ...values,
+  signatoryName: values.director1Name || '',
   signatoryFullName: values.borrowingEntity || '',
   bpdApplicantName: values.borrowingEntity || '',
   privacyName1: values.borrowingEntity || '',
@@ -509,9 +510,11 @@ export default function LongFormApplication() {
                 <FieldControl
                   field={cell.field}
                   value={
-                    cell.field.id === 'signatoryFullName'
-                      ? draft.values.borrowingEntity || ''
-                      : draft.values[cell.field.id] || ''
+                    cell.field.id === 'signatoryName'
+                      ? draft.values.director1Name || ''
+                      : cell.field.id === 'signatoryFullName'
+                        ? draft.values.borrowingEntity || ''
+                        : draft.values[cell.field.id] || ''
                   }
                   onChange={(value) => setValue(cell.field.id, value)}
                 />
