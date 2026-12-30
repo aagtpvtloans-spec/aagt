@@ -27,6 +27,31 @@ const oliveButtonClass =
 const SUBMIT_ERROR =
   "Sorry, your application didn't send. Please try again, or download a copy and email it to aagtpvtloans@gmail.com.";
 
+const NARROW_ORDER_CLASS: Record<number, string> = {
+  1: 'max-md:order-1',
+  2: 'max-md:order-2',
+  3: 'max-md:order-3',
+  4: 'max-md:order-4',
+  5: 'max-md:order-5',
+  6: 'max-md:order-6',
+  7: 'max-md:order-7',
+  8: 'max-md:order-8',
+  9: 'max-md:order-9',
+  10: 'max-md:order-10',
+  11: 'max-md:order-11',
+  12: 'max-md:order-12',
+  13: 'max-md:order-[13]',
+  14: 'max-md:order-[14]',
+  15: 'max-md:order-[15]',
+  16: 'max-md:order-[16]',
+  17: 'max-md:order-[17]',
+  18: 'max-md:order-[18]',
+  19: 'max-md:order-[19]',
+  20: 'max-md:order-[20]',
+};
+
+const narrowOrderClass = (order?: number) => (order ? (NARROW_ORDER_CLASS[order] ?? '') : '');
+
 const todayIso = () =>
   new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Australia/Brisbane',
@@ -83,7 +108,11 @@ function FieldControl({
 
   return (
     <label className="block" htmlFor={field.id}>
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-600">
+      <span
+        className={`mb-1 block text-xs font-semibold tracking-wide text-gray-600 ${
+          field.preserveCase ? '' : 'uppercase'
+        }`}
+      >
         {field.label}
         {field.required ? ' *' : ''}
       </span>
@@ -332,7 +361,7 @@ export default function LongFormApplication() {
                 key={cell.field.id}
                 className={`border-b border-gray-300 p-3 md:border-r ${
                   cell.span === 2 ? 'md:col-span-2' : ''
-                }`}
+                } ${narrowOrderClass(cell.narrowOrder)}`}
               >
                 <FieldControl
                   field={cell.field}
