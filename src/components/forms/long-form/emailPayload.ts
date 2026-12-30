@@ -49,12 +49,26 @@ export async function buildLongFormEmailData(draft: LongFormDraft) {
   const data: Record<string, string> = {
     email: draft.values.email || '',
     borrowingEntity: draft.values.borrowingEntity || '',
+    applicationDate: draft.values.applicationDate || '',
     formType: 'Long Form Application',
     submittedAt: when,
   };
 
   for (const page of FORM_PAGES) {
     const lines: string[] = [];
+    if (page.id === 'page-1' && draft.values.applicationDate?.trim()) {
+      lines.push(`Date: ${draft.values.applicationDate.trim()}`);
+    }
+    if (page.id === 'page-3') {
+      const guarantorNames = [draft.values.director1Name, draft.values.director2Name]
+        .map((name) => name?.trim())
+        .filter(Boolean)
+        .join(' & ');
+      if (guarantorNames) lines.push(`I/We: ${guarantorNames}`);
+      if (draft.values.applicationDate?.trim()) {
+        lines.push(`Date: ${draft.values.applicationDate.trim()}`);
+      }
+    }
     for (const section of page.sections) {
       if (section.kind === 'fields') {
         for (const cell of section.cells) {

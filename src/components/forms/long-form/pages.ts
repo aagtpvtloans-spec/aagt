@@ -68,8 +68,6 @@ export const FORM_PAGES: FormPage[] = [
       {
         kind: 'fields',
         cells: [
-          { field: field('borrowerNames', 'I/We', 'text', { required: true }), span: 1 },
-          { field: field('applicationDate', 'Date', 'date', { required: true }), span: 1 },
           {
             field: field('borrowingEntity', 'Borrowing entity full name', 'text', {
               required: true,
@@ -300,8 +298,6 @@ export const FORM_PAGES: FormPage[] = [
       {
         kind: 'fields',
         cells: [
-          { field: field('guarantorNames', 'I/We') },
-          { field: field('guarantorDate', 'Date', 'date') },
           { field: field('director1Name', 'Guarantor/ Director 1') },
           { field: field('director2Name', 'Guarantor/ Director 2') },
           { field: field('d1Address', 'Address', 'textarea', { required: true }) },

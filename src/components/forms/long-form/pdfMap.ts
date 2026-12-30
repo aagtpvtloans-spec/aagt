@@ -34,7 +34,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
   const v = draft.values;
   const s = draft.signatures;
   const appDate = splitDate(v.applicationDate || '');
-  const gDate = splitDate(v.guarantorDate || v.applicationDate || '');
+  const gDate = splitDate(v.applicationDate || '');
   const bpd1 = splitDate(v.bpdDate1 || v.applicationDate || '');
   const bpd2 = splitDate(v.bpdDate2 || v.applicationDate || '');
   const bpd3 = splitDate(v.bpdDate3 || v.applicationDate || '');
@@ -46,7 +46,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
   const d2Initials = initialsLabel(s.director2Initials);
 
   return {
-    p1_borrower_i_we: v.borrowerNames || v.borrowingEntity || '',
+    p1_borrower_i_we: v.borrowingEntity || '',
     p1_date_day: appDate.day,
     p1_date_month: appDate.month,
     p1_date_year: appDate.year,
@@ -148,8 +148,10 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     p2_signatory_full_name_1: v.signatoryFullName || '',
     businessinvestment_0_1_1_1_4_0_4_0_2_1_1: v.borrowingEntity || '',
 
-    p3_guarantors_i_we:
-      v.guarantorNames || [v.director1Name, v.director2Name].filter(Boolean).join(' and '),
+    p3_guarantors_i_we: [v.director1Name, v.director2Name]
+      .map((name) => name?.trim())
+      .filter(Boolean)
+      .join(' & '),
     p3_date_day: gDate.day,
     p3_date_month: gDate.month,
     p3_date_year: gDate.year,

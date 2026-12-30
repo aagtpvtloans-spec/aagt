@@ -150,6 +150,10 @@ export default function LongFormApplication() {
           setDraft({
             ...emptyDraft(),
             ...parsed,
+            values: {
+              ...parsed.values,
+              applicationDate: todayIso(),
+            },
             step: Math.min(Math.max(parsed.step || 0, 0), FORM_PAGES.length - 1),
           });
         }
@@ -252,12 +256,16 @@ export default function LongFormApplication() {
     setIsSubmitting(true);
     setError('');
     try {
-      const bytes = await fillApplicationPdf(draft);
+      const submission = {
+        ...draft,
+        values: { ...draft.values, applicationDate: todayIso() },
+      };
+      const bytes = await fillApplicationPdf(submission);
       setPdfBytes(bytes);
       const { submitForm } = await import('@/lib/form-handler');
       const result = await submitForm({
         kind: 'long-application',
-        data: await buildLongFormEmailData(draft),
+        data: await buildLongFormEmailData(submission),
       });
       if (result?.success !== true) {
         setError(SUBMIT_ERROR);
