@@ -5,6 +5,20 @@ import { AppConfig } from '@/utils/AppConfig';
  * static export with no server, so this is the only delivery path.
  */
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/aagtpvtloans@gmail.com';
+const FORMSUBMIT_MAX_BYTES = 10 * 1024 * 1024;
+
+export type LongFormSummary = {
+  borrowingEntity: string;
+  directors: string;
+  email: string;
+  mobile: string;
+  amount: string;
+  term: string;
+  securityAddress: string;
+  purpose: string;
+  submittedAt: string;
+};
 
 export type FormKind = 'contact' | 'application' | 'long-application';
 
@@ -66,4 +80,101 @@ export async function submitForm({ kind, data, onSuccess, onError }: FormSubmitO
     onError?.(message);
     throw error;
   }
+}
+
+const formSubmitSucceeded = (payload: unknown) => {
+  if (!payload || typeof payload !== 'object') return false;
+  const success = (payload as { success?: unknown }).success;
+  return success === true || success === 'true';
+};
+
+export async function submitLongFormWithPdf({
+  summary,
+  pdfBytes,
+  filename,
+  fallbackData,
+}: {
+  summary: LongFormSummary;
+  pdfBytes: Uint8Array;
+  filename: string;
+  fallbackData: Record<string, unknown>;
+}) {
+  let formSubmitResult: { ok: boolean; status: number; body: string } | null = null;
+
+  try {
+    if (pdfBytes.byteLength > FORMSUBMIT_MAX_BYTES) {
+      throw new Error('The filled PDF is larger than the 10 MB FormSubmit limit.');
+    }
+
+    const body = new FormData();
+    body.append('_subject', `New Long Form Application - ${summary.borrowingEntity}`);
+    body.append('_template', 'table');
+    body.append('_captcha', 'false');
+    body.append('_replyto', summary.email);
+    body.append('Borrowing entity', summary.borrowingEntity);
+    body.append('Directors', summary.directors);
+    body.append('Contact email', summary.email);
+    body.append('Mobile', summary.mobile);
+    body.append('Amount', summary.amount);
+    body.append('Term', summary.term);
+    body.append('Security address', summary.securityAddress);
+    body.append('Purpose', summary.purpose);
+    body.append('Submitted', summary.submittedAt);
+    body.append('email', summary.email);
+    body.append(
+      'attachment',
+      new Blob([Uint8Array.from(pdfBytes)], { type: 'application/pdf' }),
+      filename
+    );
+
+    const response = await fetch(FORMSUBMIT_ENDPOINT, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body,
+    });
+    const text = await response.text();
+    formSubmitResult = { ok: response.ok, status: response.status, body: text };
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+    const htmlLooksSuccessful =
+      !parsed &&
+      response.ok &&
+      /thank you|submitted successfully|success/i.test(text) &&
+      !/activat|confirm your email|check your email/i.test(text);
+    if ((response.ok && formSubmitSucceeded(parsed)) || htmlLooksSuccessful) {
+      return {
+        success: true as const,
+        provider: 'formsubmit' as const,
+        formSubmit: formSubmitResult,
+      };
+    }
+  } catch (error) {
+    formSubmitResult = {
+      ok: false,
+      status: 0,
+      body: error instanceof Error ? error.message : 'Network error',
+    };
+  }
+
+  const fallback = await submitForm({
+    kind: 'long-application',
+    data: fallbackData,
+  });
+  if (fallback?.success === true) {
+    return {
+      success: true as const,
+      provider: 'web3forms' as const,
+      formSubmit: formSubmitResult,
+    };
+  }
+
+  return {
+    success: false as const,
+    provider: null,
+    formSubmit: formSubmitResult,
+  };
 }

@@ -7,7 +7,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { AppConfig } from '@/utils/AppConfig';
 import { getAssetPath } from '@/utils/Helpers';
 import { downloadBlob, FILLED_FORM_FILENAME } from './downloadBlob';
-import { buildLongFormEmailData } from './emailPayload';
+import {
+  buildLongFormEmailData,
+  buildLongFormSummary,
+  longFormAttachmentName,
+} from './emailPayload';
 import { fillApplicationPdf } from './fillPdf';
 import { FORM_PAGES, type FormPage, type PageSection, pageFields } from './pages';
 import { SignaturePad } from './SignaturePad';
@@ -256,16 +260,18 @@ export default function LongFormApplication() {
     setIsSubmitting(true);
     setError('');
     try {
-      const submission = {
+      const submission: LongFormDraft = {
         ...draft,
         values: { ...draft.values, applicationDate: todayIso() },
       };
       const bytes = await fillApplicationPdf(submission);
       setPdfBytes(bytes);
-      const { submitForm } = await import('@/lib/form-handler');
-      const result = await submitForm({
-        kind: 'long-application',
-        data: await buildLongFormEmailData(submission),
+      const { submitLongFormWithPdf } = await import('@/lib/form-handler');
+      const result = await submitLongFormWithPdf({
+        summary: buildLongFormSummary(submission),
+        pdfBytes: bytes,
+        filename: longFormAttachmentName(submission.values.borrowingEntity || ''),
+        fallbackData: await buildLongFormEmailData(submission),
       });
       if (result?.success !== true) {
         setError(SUBMIT_ERROR);
