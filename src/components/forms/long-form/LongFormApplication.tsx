@@ -20,7 +20,8 @@ import type { FieldDef, LongFormDraft, SignatureValue } from './types';
 import { emptySignature, STORAGE_KEY } from './types';
 
 const inputClass =
-  'w-full min-h-11 border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500';
+  'box-border w-full min-w-0 max-w-full min-h-11 border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500';
+const dateInputClass = `${inputClass} long-form-date-input block appearance-none`;
 const oliveButtonClass =
   'inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[#556B2F] px-6 py-3 text-base font-medium text-white shadow-md hover:bg-[#455826] focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto';
 
@@ -131,7 +132,9 @@ function FieldControl({
           inputMode={field.type === 'currency' || field.type === 'number' ? 'decimal' : undefined}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className={`${inputClass} ${field.type === 'currency' ? 'text-right' : ''}`}
+          className={`${field.type === 'date' ? dateInputClass : inputClass} ${
+            field.type === 'currency' ? 'text-right' : ''
+          }`}
         />
       )}
       {field.hint && <span className="mt-1 block text-xs text-gray-500">{field.hint}</span>}
@@ -359,7 +362,7 @@ export default function LongFormApplication() {
             {section.cells.map((cell) => (
               <div
                 key={cell.field.id}
-                className={`border-b border-gray-300 p-3 md:border-r ${
+                className={`min-w-0 border-b border-gray-300 p-3 md:border-r ${
                   cell.span === 2 ? 'md:col-span-2' : ''
                 } ${narrowOrderClass(cell.narrowOrder)}`}
               >

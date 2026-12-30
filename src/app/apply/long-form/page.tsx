@@ -1,11 +1,8 @@
 import type { Metadata } from 'next';
 import { Great_Vibes } from 'next/font/google';
 import { StructuredData } from '@/components/common/StructuredData';
-import { FULL_APPLICATION_FORM_PATH } from '@/components/forms/FullApplicationFormLink';
 import LongFormApplication from '@/components/forms/long-form/LongFormApplication';
-import { PdfDownloadButton } from '@/components/forms/long-form/PdfDownloadButton';
 import { AppConfig } from '@/utils/AppConfig';
-import { getAssetPath } from '@/utils/Helpers';
 import { breadcrumbSchema } from '@/utils/structuredData';
 
 const signatureFont = Great_Vibes({ subsets: ['latin'], weight: '400' });
@@ -18,15 +15,11 @@ export const metadata: Metadata = {
   alternates: { canonical: '/apply/long-form' },
 };
 
-const textLinkClass =
-  'font-semibold text-primary-700 hover:underline focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 rounded-sm';
-
 export default function LongFormApplicationPage() {
   const breadcrumbs = [
     { name: 'Home', url: '/' },
     { name: 'Long Form Application', url: '/apply/long-form' },
   ];
-  const pdfHref = getAssetPath(FULL_APPLICATION_FORM_PATH);
 
   return (
     <>
@@ -47,40 +40,6 @@ export default function LongFormApplicationPage() {
           </div>
 
           <LongFormApplication />
-
-          <div className="mt-10 rounded-xl border border-gray-200 bg-gray-50 p-6">
-            <h2 className="mb-3 text-xl font-semibold text-gray-900">Prefer the PDF form?</h2>
-            <p className="mb-4 text-gray-600">
-              Download the PDF, open it in Adobe Acrobat Reader, complete the fields, then email it
-              to{' '}
-              <a href={`mailto:${AppConfig.email}`} className={textLinkClass}>
-                {AppConfig.email}
-              </a>
-              . Safari’s built-in preview cannot fill in forms.
-            </p>
-            <PdfDownloadButton href={pdfHref} />
-            <p className="mt-4 text-sm text-gray-600">
-              Acrobat Reader:{' '}
-              <a
-                href="https://apps.apple.com/app/adobe-acrobat-reader-pdf-maker/id469337564"
-                className={textLinkClass}
-              >
-                App Store
-              </a>
-              {', '}
-              <a
-                href="https://play.google.com/store/apps/details?id=com.adobe.reader"
-                className={textLinkClass}
-              >
-                Google Play
-              </a>
-              {', '}
-              <a href="https://get.adobe.com/reader/" className={textLinkClass}>
-                desktop
-              </a>
-              .
-            </p>
-          </div>
         </div>
       </section>
     </>

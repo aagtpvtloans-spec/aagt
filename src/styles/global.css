@@ -576,6 +576,35 @@
     }
   }
 
+  /* iOS Safari date inputs keep an intrinsic width and can spill out of the cell. */
+  .long-form-date-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .long-form-date-input::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.25em;
+  }
+
+  .long-form-date-input::-webkit-datetime-edit {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .long-form-date-input::-webkit-calendar-picker-indicator {
+    display: block;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-left: auto;
+    opacity: 1;
+  }
+
   /* Print Utilities */
   @media print {
     .print-hidden {
