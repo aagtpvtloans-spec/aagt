@@ -3,6 +3,8 @@ import type { FieldDef } from './types';
 export type LayoutCell = {
   field: FieldDef;
   span?: 1 | 2;
+  /** Visual order on a single-column screen. Desktop keeps source order. */
+  narrowOrder?: number;
 };
 
 export type AssetRow = {
@@ -74,26 +76,55 @@ export const FORM_PAGES: FormPage[] = [
               autoComplete: 'organization',
             }),
             span: 2,
+            narrowOrder: 1,
           },
-          { field: field('registeredAddress', 'Reg’d Address', 'textarea', { required: true }) },
-          { field: field('tradingAddress', 'Physical/ Trading Address', 'textarea') },
-          { field: field('dateOfIncorporation', 'Date of Incorporation', 'date') },
-          { field: field('periodOfOccupation', 'Period of Occupation (yrs)', 'number') },
-          { field: field('workPhone', 'Main Work Ph', 'tel') },
-          { field: field('acn', 'ACN') },
-          { field: field('mobilePhone', 'Mobile Ph No.', 'tel', { required: true }) },
-          { field: field('companyAbn', 'Coy ABN') },
+          {
+            field: field('registeredAddress', 'Reg’d Address', 'textarea', { required: true }),
+            narrowOrder: 2,
+          },
+          {
+            field: field('tradingAddress', 'Physical/ Trading Address', 'textarea'),
+            narrowOrder: 6,
+          },
+          { field: field('dateOfIncorporation', 'Date of Incorporation', 'date'), narrowOrder: 3 },
+          {
+            field: field('periodOfOccupation', 'Term of Occupancy (yrs)', 'number'),
+            narrowOrder: 7,
+          },
+          { field: field('acn', 'Coy ACN'), narrowOrder: 4 },
+          { field: field('workPhone', 'Main Work Ph', 'tel'), narrowOrder: 8 },
+          { field: field('companyAbn', 'Coy ABN'), narrowOrder: 5 },
+          {
+            field: field('mobilePhone', 'Mobile Ph No.', 'tel', { required: true }),
+            narrowOrder: 9,
+          },
           {
             field: field('email', 'Email', 'email', { required: true, autoComplete: 'email' }),
+            narrowOrder: 10,
           },
-          { field: field('trustAbn', 'Trust ABN (If applicable)') },
-          { field: field('director1Phone', 'Director 1 Number', 'tel') },
-          { field: field('director2Phone', 'Director 2 Number', 'tel') },
-          { field: field('trusteeStatus', 'Trustee Status', 'yesno', { required: true }) },
-          { field: field('trustName', 'Name of Trust (if Applicable)') },
-          { field: field('director1Name', 'Director 1 Name', 'text', { required: true }) },
-          { field: field('shareholders', 'Share-Holders Names & %age Holdings', 'textarea') },
-          { field: field('director2Name', 'Director 2 Name'), span: 2 },
+          { field: field('trustAbn', 'Trust ABN (If applicable)'), narrowOrder: 11 },
+          {
+            field: field('director1Phone', 'DIRECTOR 1 ASIC number', 'tel', { preserveCase: true }),
+            narrowOrder: 12,
+          },
+          {
+            field: field('director2Phone', 'DIRECTOR 2 ASIC number', 'tel', { preserveCase: true }),
+            narrowOrder: 13,
+          },
+          {
+            field: field('trusteeStatus', 'Trustee Status', 'yesno', { required: true }),
+            narrowOrder: 14,
+          },
+          { field: field('trustName', 'Name of Trust (if Applicable)'), narrowOrder: 15 },
+          {
+            field: field('director1Name', 'Director 1 Name', 'text', { required: true }),
+            narrowOrder: 16,
+          },
+          {
+            field: field('shareholders', 'Share-Holders Names & %age Holdings', 'textarea'),
+            narrowOrder: 17,
+          },
+          { field: field('director2Name', 'Director 2 Name'), span: 2, narrowOrder: 18 },
           {
             field: field(
               'accountantDetails',
@@ -101,6 +132,7 @@ export const FORM_PAGES: FormPage[] = [
               'textarea'
             ),
             span: 2,
+            narrowOrder: 19,
           },
           {
             field: field(
@@ -112,6 +144,7 @@ export const FORM_PAGES: FormPage[] = [
               }
             ),
             span: 2,
+            narrowOrder: 20,
           },
         ],
       },

@@ -14,6 +14,7 @@ export type FieldDef = {
   label: string;
   type: FieldType;
   required?: boolean;
+  preserveCase?: boolean;
   placeholder?: string;
   hint?: string;
   autoComplete?: string;
