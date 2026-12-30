@@ -135,7 +135,81 @@ const MONEY_FIELDS = new Set([
   'businessinvestment_0_1_1_1_4_0_4_1_7_1_7',
 ]);
 
-// Printed $ glyphs sit at the bottom-left of each money box on the template.
+// Blank template $ glyphs now sit at the top-left of each money box, level with a filled amount.
+const MOVED_DOLLAR_COVERS = [
+  { page: 0, x: 206.17, y: 148.35, width: 4.45, height: 7.4 },
+  { page: 1, x: 221.28, y: 728.85, width: 4.45, height: 7.4 },
+  { page: 1, x: 221.28, y: 675.03, width: 4.45, height: 7.4 },
+  { page: 1, x: 221.28, y: 629.66, width: 4.45, height: 7.4 },
+  { page: 1, x: 376.67, y: 629.67, width: 4.45, height: 7.4 },
+  { page: 1, x: 221.28, y: 611.82, width: 4.45, height: 7.4 },
+  { page: 1, x: 221.28, y: 597.42, width: 4.45, height: 7.4 },
+  { page: 1, x: 221.28, y: 580.38, width: 4.45, height: 7.4 },
+  { page: 1, x: 221.28, y: 565.63, width: 4.45, height: 7.4 },
+  { page: 1, x: 221.28, y: 539.84, width: 4.45, height: 7.4 },
+  { page: 1, x: 221.28, y: 524.71, width: 4.45, height: 7.4 },
+  { page: 1, x: 171.84, y: 438.46, width: 4.45, height: 7.4 },
+  { page: 1, x: 375.6, y: 438.46, width: 4.45, height: 7.4 },
+  { page: 1, x: 464.28, y: 438.46, width: 4.45, height: 7.4 },
+  { page: 1, x: 171.84, y: 412.85, width: 4.45, height: 7.4 },
+  { page: 1, x: 375.6, y: 412.85, width: 4.45, height: 7.4 },
+  { page: 1, x: 464.28, y: 412.85, width: 4.45, height: 7.4 },
+  { page: 1, x: 171.84, y: 390.77, width: 4.45, height: 7.4 },
+  { page: 1, x: 375.6, y: 390.77, width: 4.45, height: 7.4 },
+  { page: 1, x: 464.28, y: 390.77, width: 4.45, height: 7.4 },
+  { page: 1, x: 171.84, y: 375.76, width: 4.45, height: 7.4 },
+  { page: 1, x: 375.6, y: 375.76, width: 4.45, height: 7.4 },
+  { page: 1, x: 464.28, y: 375.76, width: 4.45, height: 7.4 },
+  { page: 1, x: 171.84, y: 352.36, width: 4.45, height: 7.4 },
+  { page: 1, x: 375.6, y: 352.36, width: 4.45, height: 7.4 },
+  { page: 1, x: 464.28, y: 352.36, width: 4.45, height: 7.4 },
+  { page: 1, x: 171.84, y: 327.63, width: 4.45, height: 7.4 },
+  { page: 1, x: 171.84, y: 313.06, width: 4.45, height: 7.4 },
+  { page: 1, x: 375.6, y: 327.63, width: 4.45, height: 7.4 },
+  { page: 1, x: 375.59, y: 313.06, width: 4.45, height: 7.4 },
+  { page: 1, x: 464.28, y: 327.63, width: 4.45, height: 7.4 },
+  { page: 1, x: 464.28, y: 313.06, width: 4.45, height: 7.4 },
+  { page: 1, x: 171.84, y: 291.86, width: 4.45, height: 7.4 },
+  { page: 1, x: 375.59, y: 291.86, width: 4.45, height: 7.4 },
+  { page: 1, x: 464.28, y: 291.86, width: 4.45, height: 7.4 },
+  { page: 2, x: 206.16, y: 142.61, width: 4.45, height: 7.4 },
+  { page: 3, x: 221.28, y: 739.26, width: 4.45, height: 7.4 },
+  { page: 3, x: 221.28, y: 687.61, width: 4.45, height: 7.4 },
+  { page: 3, x: 221.28, y: 642.24, width: 4.45, height: 7.4 },
+  { page: 3, x: 376.68, y: 642.24, width: 4.45, height: 7.4 },
+  { page: 3, x: 221.28, y: 627.02, width: 4.45, height: 7.4 },
+  { page: 3, x: 221.28, y: 610.01, width: 4.45, height: 7.4 },
+  { page: 3, x: 221.28, y: 593.09, width: 4.45, height: 7.4 },
+  { page: 3, x: 221.28, y: 578.22, width: 4.45, height: 7.4 },
+  { page: 3, x: 221.28, y: 561.59, width: 4.45, height: 7.4 },
+  { page: 3, x: 221.28, y: 546.57, width: 4.45, height: 7.4 },
+  { page: 3, x: 171.84, y: 464.07, width: 4.45, height: 7.4 },
+  { page: 3, x: 375.6, y: 464.07, width: 4.45, height: 7.4 },
+  { page: 3, x: 464.28, y: 464.07, width: 4.45, height: 7.4 },
+  { page: 3, x: 171.84, y: 438.9, width: 4.45, height: 7.4 },
+  { page: 3, x: 375.6, y: 438.9, width: 4.45, height: 7.4 },
+  { page: 3, x: 464.28, y: 438.9, width: 4.45, height: 7.4 },
+  { page: 3, x: 171.84, y: 416.82, width: 4.45, height: 7.4 },
+  { page: 3, x: 375.6, y: 416.82, width: 4.45, height: 7.4 },
+  { page: 3, x: 464.28, y: 416.82, width: 4.45, height: 7.4 },
+  { page: 3, x: 171.84, y: 401.81, width: 4.45, height: 7.4 },
+  { page: 3, x: 375.6, y: 401.81, width: 4.45, height: 7.4 },
+  { page: 3, x: 464.28, y: 401.81, width: 4.45, height: 7.4 },
+  { page: 3, x: 171.84, y: 377.97, width: 4.45, height: 7.4 },
+  { page: 3, x: 375.6, y: 377.97, width: 4.45, height: 7.4 },
+  { page: 3, x: 464.28, y: 377.97, width: 4.45, height: 7.4 },
+  { page: 3, x: 171.84, y: 353.68, width: 4.45, height: 7.4 },
+  { page: 3, x: 171.84, y: 338.67, width: 4.45, height: 7.4 },
+  { page: 3, x: 375.6, y: 353.68, width: 4.45, height: 7.4 },
+  { page: 3, x: 375.6, y: 338.67, width: 4.45, height: 7.4 },
+  { page: 3, x: 464.27, y: 353.68, width: 4.45, height: 7.4 },
+  { page: 3, x: 464.29, y: 338.67, width: 4.45, height: 7.4 },
+  { page: 3, x: 171.84, y: 309.52, width: 4.45, height: 7.4 },
+  { page: 3, x: 375.6, y: 309.52, width: 4.45, height: 7.4 },
+  { page: 3, x: 464.29, y: 309.52, width: 4.45, height: 7.4 },
+] as const;
+
+// Original template positions, covered as well in case a bottom glyph remains.
 const TEMPLATE_DOLLAR_COVERS = [
   { page: 0, x: 206.17, y: 146.63, width: 4.68, height: 8.95 },
   { page: 1, x: 221.28, y: 704.18, width: 4.2, height: 7.47 },
@@ -254,15 +328,15 @@ export async function fillApplicationPdf(draft: LongFormDraft): Promise<Uint8Arr
       .flatMap(([, fieldNames]) => fieldNames)
   );
   const pages = pdf.getPages();
-  for (const cover of TEMPLATE_DOLLAR_COVERS) {
+  for (const cover of [...TEMPLATE_DOLLAR_COVERS, ...MOVED_DOLLAR_COVERS]) {
     const page = pages[cover.page];
     if (!page) continue;
     page.drawRectangle({
-      // Inset from the left so the cover misses the cell border beside each $.
-      x: cover.x + 0.4,
-      y: cover.y - 0.25,
-      width: Math.max(3.6, cover.width - 0.05),
-      height: cover.height + 0.5,
+      // Stay inside the cell: the left rule sits just left of each $.
+      x: cover.x - 0.1,
+      y: cover.y - 0.3,
+      width: cover.width + 0.45,
+      height: cover.height + 0.6,
       color: rgb(1, 1, 1),
       borderWidth: 0,
     });
