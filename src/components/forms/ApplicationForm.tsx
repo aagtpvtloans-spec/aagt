@@ -423,7 +423,7 @@ export default function ApplicationForm() {
                 onChange={handleChange}
                 required
                 className={`${inputClass} border-gray-300`}
-                placeholder="e.g. by 12 March, or within 2 weeks"
+                placeholder="e.g. 12/03/2026, or within 2 weeks"
               />
             </div>
             <div className="md:col-span-2">

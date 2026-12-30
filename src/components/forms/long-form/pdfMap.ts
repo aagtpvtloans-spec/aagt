@@ -1,9 +1,7 @@
+import { parseAuDate, toAuDate } from '@/utils/auDate';
 import type { LongFormDraft, SignatureValue } from './types';
 
-const splitDate = (value: string) => {
-  const [year = '', month = '', day = ''] = value.split('-');
-  return { day, month, year };
-};
+const splitDate = (value: string) => parseAuDate(value) ?? { day: '', month: '', year: '' };
 
 const signedLabel = (signature: SignatureValue | undefined) => {
   if (!signature) return '';
@@ -76,7 +74,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     businessinvestment_9_0: v.registeredAddress || '',
     businessinvestment_8_0: v.tradingAddress || '',
     businessinvestment_9_1: v.periodOfOccupation || '',
-    businessinvestment_1_0: v.dateOfIncorporation || '',
+    businessinvestment_1_0: toAuDate(v.dateOfIncorporation || ''),
     businessinvestment_1_1: v.acn || '',
     businessinvestment_2_0: v.workPhone || '',
     businessinvestment_2_1: v.companyAbn || '',
@@ -179,7 +177,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     p3_director1_name: v.director1Name || '',
     businessinvestment_0_1_1_1_4_0_4_0_1_0_1: v.d1Address || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_1: v.d1ResidenceYears || '',
-    businessinvestment_0_1_1_1_4_0_4_0_4_0: v.d1Dob || '',
+    businessinvestment_0_1_1_1_4_0_4_0_4_0: toAuDate(v.d1Dob || ''),
     businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_1_1: v.d1HomePhone || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_0_1: v.d1WorkPhone || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_0_1_0_0: v.d1Mobile || '',
@@ -196,7 +194,7 @@ export function toPdfFields(draft: LongFormDraft): Record<string, string> {
     p3_director2_name: v.director2Name || '',
     businessinvestment_0_1_1_1_4_0_4_0_2_0_1: v.d2Address || '',
     businessinvestment_0_1_1_1_4_0_4_0_4_1_0_0: v.d2ResidenceYears || '',
-    businessinvestment_0_1_1_1_4_0_4_0_4_1_1_0: v.d2Dob || '',
+    businessinvestment_0_1_1_1_4_0_4_0_4_1_1_0: toAuDate(v.d2Dob || ''),
     businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_0: v.d2HomePhone || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_1: v.d2WorkPhone || '',
     businessinvestment_0_1_1_1_4_0_4_0_3_0_0_0_2: v.d2Mobile || '',

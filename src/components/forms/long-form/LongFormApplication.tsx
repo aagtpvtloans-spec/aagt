@@ -5,6 +5,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { AppConfig } from '@/utils/AppConfig';
+import {
+  AU_DATE_PLACEHOLDER,
+  isCompleteAuDate,
+  maskAuDate,
+  toAuDate,
+  todayAuDate,
+} from '@/utils/auDate';
 import { getAssetPath } from '@/utils/Helpers';
 import { downloadBlob, FILLED_FORM_FILENAME } from './downloadBlob';
 import {
@@ -20,7 +27,8 @@ import type { FieldDef, LongFormDraft, SignatureValue } from './types';
 import { emptySignature, STORAGE_KEY } from './types';
 
 const inputClass =
-  'w-full min-h-11 border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500';
+  'box-border w-full min-w-0 max-w-full min-h-11 border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500';
+const dateInputClass = `${inputClass} long-form-date-input block appearance-none`;
 const oliveButtonClass =
   'inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[#556B2F] px-6 py-3 text-base font-medium text-white shadow-md hover:bg-[#455826] focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto';
 
@@ -52,17 +60,31 @@ const NARROW_ORDER_CLASS: Record<number, string> = {
 
 const narrowOrderClass = (order?: number) => (order ? (NARROW_ORDER_CLASS[order] ?? '') : '');
 
-const todayIso = () =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Australia/Brisbane',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
+const DATE_FIELD_IDS = [
+  'applicationDate',
+  'dateOfIncorporation',
+  'd1Dob',
+  'd2Dob',
+  'bpdDate1',
+  'bpdDate2',
+  'bpdDate3',
+  'privacyDate1',
+  'privacyDate2',
+  'privacyDate3',
+] as const;
+
+const withAuDates = (values: Record<string, string>) => {
+  const next: Record<string, string> = { ...values, applicationDate: todayAuDate() };
+  for (const id of DATE_FIELD_IDS) {
+    if (id === 'applicationDate' || !next[id]) continue;
+    next[id] = toAuDate(next[id]);
+  }
+  return next;
+};
 
 const emptyDraft = (): LongFormDraft => ({
   step: 0,
-  values: { applicationDate: todayIso() },
+  values: { applicationDate: todayAuDate() },
   signatures: {},
 });
 
@@ -124,6 +146,18 @@ function FieldControl({
           rows={3}
           className={inputClass}
         />
+      ) : field.type === 'date' ? (
+        <input
+          id={field.id}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder={AU_DATE_PLACEHOLDER}
+          maxLength={10}
+          value={value}
+          onChange={(event) => onChange(maskAuDate(event.target.value))}
+          className={dateInputClass}
+        />
       ) : (
         <input
           id={field.id}
@@ -184,10 +218,7 @@ export default function LongFormApplication() {
           setDraft({
             ...emptyDraft(),
             ...parsed,
-            values: {
-              ...parsed.values,
-              applicationDate: todayIso(),
-            },
+            values: withAuDates(parsed.values),
             step: Math.min(Math.max(parsed.step || 0, 0), FORM_PAGES.length - 1),
           });
         }
@@ -220,6 +251,12 @@ export default function LongFormApplication() {
     return pageFields(page).filter((field) => field.required && !draft.values[field.id]?.trim());
   }, [draft.values, page]);
 
+  const invalidDates = (current: FormPage) =>
+    pageFields(current).filter((field) => {
+      const value = draft.values[field.id]?.trim() || '';
+      return field.type === 'date' && value !== '' && !isCompleteAuDate(value);
+    });
+
   const goTo = (next: number) => {
     setError('');
     setDraft((current) => ({ ...current, step: next }));
@@ -249,6 +286,11 @@ export default function LongFormApplication() {
     if (!page) return;
     if (missingRequired.length > 0) {
       setError(`Please complete: ${missingRequired.map((field) => field.label).join(', ')}.`);
+      return;
+    }
+    const badDates = invalidDates(page);
+    if (badDates.length > 0) {
+      setError(`Enter ${badDates.map((field) => field.label).join(', ')} as DD/MM/YYYY.`);
       return;
     }
     const signatureProblem = pageSignatureProblem(page);
@@ -287,12 +329,17 @@ export default function LongFormApplication() {
       setError(problem);
       return;
     }
+    const badDates = FORM_PAGES.flatMap((formPage) => invalidDates(formPage));
+    if (badDates.length > 0) {
+      setError(`Enter ${badDates.map((field) => field.label).join(', ')} as DD/MM/YYYY.`);
+      return;
+    }
     setIsSubmitting(true);
     setError('');
     try {
       const submission: LongFormDraft = {
         ...draft,
-        values: { ...draft.values, applicationDate: todayIso() },
+        values: withAuDates(draft.values),
       };
       const bytes = await fillApplicationPdf(submission);
       setPdfBytes(bytes);
@@ -359,7 +406,7 @@ export default function LongFormApplication() {
             {section.cells.map((cell) => (
               <div
                 key={cell.field.id}
-                className={`border-b border-gray-300 p-3 md:border-r ${
+                className={`min-w-0 border-b border-gray-300 p-3 md:border-r ${
                   cell.span === 2 ? 'md:col-span-2' : ''
                 } ${narrowOrderClass(cell.narrowOrder)}`}
               >
