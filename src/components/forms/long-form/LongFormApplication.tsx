@@ -745,11 +745,11 @@ export default function LongFormApplication() {
     <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-lg sm:p-6">
       <div className="mb-5 flex flex-col items-center text-center">
         <Image
-          src={getAssetPath('/images/aagt-stone-logo.png')}
+          src={getAssetPath('/images/aagt-blueberry-logo.png')}
           alt="AAGT Private Loans"
           width={160}
-          height={64}
-          className="mb-3 h-16 w-auto"
+          height={79}
+          className="mb-3 h-24 w-auto"
         />
         <p className="bg-gray-200 px-4 py-1 text-sm font-bold tracking-wide text-gray-900">
           BUSINESS/ INVESTMENT - LOAN APPLICATION
