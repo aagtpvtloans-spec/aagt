@@ -9,7 +9,7 @@ export const organizationSchema = {
   name: AppConfig.name,
   legalName: AppConfig.legalName,
   url: getAbsoluteUrl('/'),
-  logo: getAbsoluteUrl('/images/aagt-stone-logo.png'),
+  logo: getAbsoluteUrl('/images/aagt-blueberry-logo.png'),
   image: getAbsoluteUrl('/og-image.jpg'),
   description:
     'Queensland private lender offering business loans, investment loans and second mortgages from $150,000 to $10,000,000 with approval within 2 hours and settlement within 48 hours, Australia-wide.',
@@ -100,7 +100,7 @@ export const articleSchema = (article: {
     url: getAbsoluteUrl('/'),
     logo: {
       '@type': 'ImageObject',
-      url: getAbsoluteUrl('/images/aagt-stone-logo.png'),
+      url: getAbsoluteUrl('/images/aagt-blueberry-logo.png'),
     },
   },
 });
