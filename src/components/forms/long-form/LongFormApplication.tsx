@@ -110,6 +110,26 @@ const signatureValue = (draft: LongFormDraft, id: string): SignatureValue =>
 const hasSignature = (value: SignatureValue | undefined) =>
   Boolean(value?.pngDataUrl || value?.typedName.trim());
 
+const DEFAULT_SAVED_VALUE_KEYS = new Set(['applicationDate']);
+
+const clampStep = (step: number) => Math.min(Math.max(step || 0, 0), FORM_PAGES.length - 1);
+
+const restoreDraft = (parsed: LongFormDraft): LongFormDraft => ({
+  ...emptyDraft(),
+  ...parsed,
+  values: withAuDates(parsed.values),
+  signatures: parsed.signatures ?? {},
+  step: clampStep(parsed.step),
+});
+
+const hasMeaningfulSavedProgress = (saved: LongFormDraft) => {
+  if (saved.step > 0) return true;
+  if (Object.values(saved.signatures).some((signature) => hasSignature(signature))) return true;
+  return Object.entries(saved.values).some(
+    ([key, value]) => !DEFAULT_SAVED_VALUE_KEYS.has(key) && Boolean(value?.trim())
+  );
+};
+
 function FieldControl({
   field,
   value,
@@ -224,6 +244,7 @@ function AmountInput({
 export default function LongFormApplication() {
   const [draft, setDraft] = useState<LongFormDraft>(emptyDraft);
   const [hydrated, setHydrated] = useState(false);
+  const [savedDraft, setSavedDraft] = useState<LongFormDraft | null>(null);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -238,12 +259,12 @@ export default function LongFormApplication() {
       if (raw) {
         const parsed = JSON.parse(raw) as LongFormDraft;
         if (parsed?.values) {
-          setDraft({
-            ...emptyDraft(),
-            ...parsed,
-            values: withAuDates(parsed.values),
-            step: Math.min(Math.max(parsed.step || 0, 0), FORM_PAGES.length - 1),
-          });
+          const restored = restoreDraft(parsed);
+          if (hasMeaningfulSavedProgress(restored)) {
+            // Always open on page one. Keep the saved draft until the visitor
+            // chooses to continue or start a new application.
+            setSavedDraft(restored);
+          }
         }
       }
     } catch {
@@ -253,9 +274,11 @@ export default function LongFormApplication() {
   }, []);
 
   useEffect(() => {
-    if (!hydrated || submitted) return;
+    // Pause autosave while a resume prompt is showing so page-one edits cannot
+    // overwrite the saved application.
+    if (!hydrated || submitted || savedDraft) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
-  }, [draft, hydrated, submitted]);
+  }, [draft, hydrated, submitted, savedDraft]);
 
   const page = FORM_PAGES[draft.step] ?? FORM_PAGES[0];
   const progress = Math.round(((draft.step + 1) / FORM_PAGES.length) * 100);
@@ -357,9 +380,32 @@ export default function LongFormApplication() {
     goTo(Math.min(draft.step + 1, FORM_PAGES.length - 1));
   };
 
+  const continueSavedApplication = () => {
+    if (!savedDraft) return;
+    pageTopRef.current?.scrollIntoView({ block: 'start', behavior: 'auto' });
+    pendingScroll.current = { mode: 'top' };
+    flushSync(() => {
+      setError('');
+      setDraft(savedDraft);
+      setSavedDraft(null);
+      setScrollTick((tick) => tick + 1);
+    });
+  };
+
+  const startNewApplication = () => {
+    if (!window.confirm('Start a new application and delete the saved progress?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    setSavedDraft(null);
+    setDraft(emptyDraft());
+    setSubmitted(false);
+    setPdfBytes(null);
+    setError('');
+  };
+
   const clearForm = () => {
     if (!window.confirm('Clear this form and delete the saved progress?')) return;
     localStorage.removeItem(STORAGE_KEY);
+    setSavedDraft(null);
     setDraft(emptyDraft());
     setSubmitted(false);
     setPdfBytes(null);
@@ -454,6 +500,7 @@ export default function LongFormApplication() {
         return;
       }
       localStorage.removeItem(STORAGE_KEY);
+      setSavedDraft(null);
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
@@ -743,6 +790,30 @@ export default function LongFormApplication() {
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-lg sm:p-6">
+      {savedDraft && (
+        <output className="mb-5 block rounded-lg border border-teal-200 bg-teal-50 p-4 text-left">
+          <p className="text-base font-semibold text-gray-900">
+            You have a saved application in progress
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-gray-700">
+            Your answers are saved on this device. Continue where you left off to restore them, or
+            start a new application.
+          </p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <button type="button" className={oliveButtonClass} onClick={continueSavedApplication}>
+              Continue where you left off
+            </button>
+            <button
+              type="button"
+              onClick={startNewApplication}
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-lg border-2 border-primary-700 px-6 py-3 font-medium text-primary-700 hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 sm:w-auto"
+            >
+              Start a new application
+            </button>
+          </div>
+        </output>
+      )}
+
       <div className="mb-5 flex flex-col items-center text-center">
         <Image
           src={getAssetPath('/images/aagt-blueberry-logo.png')}
